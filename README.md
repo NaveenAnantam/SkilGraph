@@ -9,8 +9,10 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
+  <a href="#whats-new">What's new</a> ·
   <a href="#install">Install</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
   <a href="#license">License</a>
 </p>
 
@@ -32,6 +34,18 @@ SkilGraph keeps agent skills as **focused, versioned workflow units**. Log gaps 
 | Each wrapper has its own skill path | One canonical `skills/` tree + adapter sync |
 | Improvements stay in chat history | Structured issue log + review/improve loop |
 | No version history for skills | Per-skill manifest, changelog, semver bumps |
+| Can't tell which skill helped which file | Impact traces: skill → target → outcome |
+| Repo health issues go unnoticed | `doctor` troubleshooter with optional `--fix` |
+
+## What's new
+
+- **Doctor** — `skilgraph doctor [--fix]` checks config, registry, graph, adapters, and broken references; `--fix` applies safe repairs
+- **Impact tracing** — `skilgraph use` + `skilgraph impact` log which skill touched which project file and whether it improved, degraded, or added something
+- **Graph HTML export** — `skilgraph graph export html` opens an interactive visualization in the browser
+- **Smarter query** — `skilgraph query` always returns routing hits; flags when a source file exceeds your token budget
+- **44 tests** — expanded coverage for doctor, traces, graph export, and validation
+
+See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 
 ## Features
 
@@ -40,8 +54,10 @@ SkilGraph keeps agent skills as **focused, versioned workflow units**. Log gaps 
 - **Improvement issues** — log gaps, corrections, and friction after every use
 - **Review & improve** — aggregate issues into a revision plan; bump version on apply
 - **Skill graph** — `build`, `query`, `path`, `explain` for token-efficient discovery
+- **Graph HTML export** — interactive pan/zoom visualization of skills, references, sections, and issues
+- **Impact tracing** — record skill → project target → outcome; report context savings
 - **Wrapper adapters** — sync to Cursor, Claude Code, Codex, OpenCode, and Open Agent Skills
-- **Validation & doctor** — frontmatter checks, manifest consistency, health report
+- **Validation & doctor** — frontmatter checks, registry validation, adapter sync status, `--fix` auto-repair
 
 ## Quick start
 
@@ -78,6 +94,20 @@ skilgraph improve deploy-staging          # draft plan
 # ... edit SKILL.md / references/ ...
 skilgraph improve deploy-staging --apply    # bump version, resolve issues
 skilgraph sync --target all
+```
+
+### Track skill impact on your project
+
+```bash
+# After applying a skill to a file
+skilgraph use website-styles \
+  --target pages/dashboard.html \
+  --reference references/professional-dashboard.md \
+  --outcome improved \
+  --summary "KPI hierarchy and tabular nums applied" \
+  --method query --budget 1500 --files-loaded 2 --tokens-saved 12000
+
+skilgraph impact
 ```
 
 ### Query before loading (save tokens)
@@ -156,9 +186,10 @@ SkilGraph/
 SkilGraph loads context in layers to keep token use low:
 
 1. **Registry** — name + description only (~100 tokens per skill)
-2. **Graph query** — budget-capped routing to the right files
+2. **Graph query** — budget-capped routing; always returns file pointers even when a source exceeds budget
 3. **SKILL.md** — workflow and constraints when a skill is invoked
 4. **references/** — detailed procedures loaded on demand
+5. **Impact traces** — optional log of which skill changed which project file
 
 ## Contributing
 
