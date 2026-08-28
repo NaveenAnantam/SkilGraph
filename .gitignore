@@ -8,6 +8,7 @@ build/
 
 # SkilGraph runtime (generated locally)
 .skilgraph/graph.json
+.skilgraph/graph.html
 .skilgraph/graph-manifest.json
 .skilgraph/cache/
 *.local.json

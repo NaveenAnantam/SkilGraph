@@ -4,6 +4,7 @@ from pathlib import Path
 
 from skilgraph.graph.build import build_skill_graph, rebuild_if_stale
 from skilgraph.graph.explain import explain_node
+from skilgraph.graph.export_html import default_html_path, export_graph_html
 from skilgraph.graph.path import shortest_path
 from skilgraph.graph.query import query_graph
 from skilgraph.graph.store import graph_exists
@@ -91,3 +92,47 @@ def test_query_finds_improvement_context(temp_repo: Path):
     assert result["hits"]
     hint = result["answer_hint"].lower()
     assert "improvement" in hint or "log" in hint
+
+
+def test_query_returns_pointer_when_file_exceeds_load_budget(temp_repo: Path):
+    from skilgraph.create import create_skill
+
+    create_skill(
+        temp_repo,
+        "website-styles",
+        "Website style specimens and dashboard patterns for professional UI.",
+    )
+    ref_dir = temp_repo / "skills" / "website-styles" / "references"
+    ref_dir.mkdir(exist_ok=True)
+    body = "# Professional dashboard\n\n" + ("KPI hierarchy and tabular nums. " * 400)
+    (ref_dir / "professional-dashboard.md").write_text(body, encoding="utf-8")
+    skill_md = temp_repo / "skills" / "website-styles" / "SKILL.md"
+    skill_md.write_text(
+        skill_md.read_text(encoding="utf-8")
+        + "\nSee [Professional dashboard](references/professional-dashboard.md).\n",
+        encoding="utf-8",
+    )
+    build_skill_graph(temp_repo)
+
+    result = query_graph(temp_repo, "professional dashboard", budget=1200)
+    assert result["hits"], "query must return routing hits even when file load exceeds budget"
+    assert any("professional-dashboard" in (hit.get("source") or "") for hit in result["hits"])
+    top = result["hits"][0]
+    assert top["load_estimate"] > 1200
+    assert top["load_fits_budget"] is False
+    assert "over budget" in result["answer_hint"].lower()
+
+
+def test_export_graph_html(temp_repo: Path):
+    from skilgraph.create import create_skill
+
+    create_skill(temp_repo, "html-viz", "HTML export unit test skill.")
+    build_skill_graph(temp_repo)
+
+    out = export_graph_html(temp_repo)
+    assert out == default_html_path(temp_repo)
+    assert out.is_file()
+    content = out.read_text(encoding="utf-8")
+    assert 'id="graph-data"' in content
+    assert "html-viz" in content
+    assert '"type":"skill"' in content.replace(" ", "")

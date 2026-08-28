@@ -6,6 +6,7 @@ from typing import Any
 from skilgraph.graph.store import adjacency, load_graph, node_index
 
 WORD_PATTERN = re.compile(r"[a-z0-9]+")
+ROUTING_COST = 80  # tokens for a pointer hit in the query result (not full file load)
 
 
 def _tokens(text: str) -> set[str]:
@@ -74,12 +75,17 @@ def query_graph(
             "source": node.get("source"),
             "score": round(_score_node(node, q_tokens), 3),
             "depth": depth,
+            "load_estimate": max(50, node.get("tokens_estimate", 100)),
         }
-        cost = max(50, node.get("tokens_estimate", 100))
-        if tokens_used + cost > budget:
+        routing_cost = ROUTING_COST
+        load_estimate = snippet["load_estimate"]
+        snippet["load_fits_budget"] = tokens_used + routing_cost + load_estimate <= budget
+
+        if tokens_used + routing_cost > budget:
             break
+
         hits.append(snippet)
-        tokens_used += cost
+        tokens_used += routing_cost
 
         for neighbor, edge_type in adj.get(node_id, []):
             if neighbor not in visited:
@@ -90,21 +96,35 @@ def query_graph(
         "budget": budget,
         "tokens_used": tokens_used,
         "hits": hits,
-        "answer_hint": _compose_hint(hits, question),
+        "answer_hint": _compose_hint(hits, question, budget),
     }
 
 
-def _compose_hint(hits: list[dict[str, Any]], question: str) -> str:
+def _compose_hint(hits: list[dict[str, Any]], question: str, budget: int) -> str:
     if not hits:
-        return "No matching skill graph nodes. Try `skilgraph graph build` or broaden the question."
+        return (
+            "No matching skill graph nodes. Try `skilgraph graph build`, broaden the question, "
+            "or use `skilgraph path <skill> \"<topic>\"`."
+        )
 
     lines = [f"Relevant context for: {question}", ""]
     for hit in hits[:8]:
-        lines.append(f"- [{hit['type']}] {hit['label']} (source: {hit['source']})")
+        load_note = ""
+        if not hit.get("load_fits_budget", True):
+            load_note = f" (~{hit['load_estimate']} tokens — over budget; load source directly or raise --budget)"
+        lines.append(
+            f"- [{hit['type']}] {hit['label']} (source: {hit['source']}){load_note}"
+        )
         if hit.get("description"):
             lines.append(f"  {hit['description'][:200]}")
     lines.append("")
     lines.append("Load only the listed source files - do not read entire skills/ tree.")
+    if hits and not hits[0].get("load_fits_budget", True):
+        top = hits[0]
+        lines.append(
+            f"Top match needs ~{top['load_estimate']} tokens; current budget {budget}. "
+            f"Try `--budget {top['load_estimate'] + 200}` or read `{top['source']}` directly."
+        )
     return "\n".join(lines)
 
 

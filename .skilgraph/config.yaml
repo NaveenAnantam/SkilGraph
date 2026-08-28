@@ -9,6 +9,7 @@ skills:
 
 graph:
   output: .skilgraph/graph.json
+  html_output: .skilgraph/graph.html
   auto_rebuild: true
   default_query_budget: 1500
   max_hops: 2

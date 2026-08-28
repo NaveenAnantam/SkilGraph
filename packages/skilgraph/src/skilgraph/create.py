@@ -159,6 +159,7 @@ def create_skill(
 def init_repo(root: Path) -> None:
     """Bootstrap a minimal SkilGraph layout in an empty directory."""
     (root / ".skilgraph").mkdir(exist_ok=True)
+    (root / ".skilgraph" / "traces").mkdir(exist_ok=True)
     (root / "registry").mkdir(exist_ok=True)
     (root / "skills").mkdir(exist_ok=True)
     (root / "schema").mkdir(exist_ok=True)
@@ -166,7 +167,13 @@ def init_repo(root: Path) -> None:
     config_path = root / ".skilgraph" / "config.yaml"
     if not config_path.exists():
         config_path.write_text(
-            "version: 1\nregistry:\n  path: registry/index.json\nskills:\n  root: skills\n",
+            "version: 1\n"
+            "registry:\n  path: registry/index.json\n"
+            "skills:\n  root: skills\n"
+            "graph:\n  output: .skilgraph/graph.json\n"
+            "  html_output: .skilgraph/graph.html\n"
+            "  auto_rebuild: true\n"
+            "  default_query_budget: 1500\n",
             encoding="utf-8",
         )
 

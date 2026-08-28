@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skilgraph.dev/schema/trace.schema.json",
+  "title": "SkilGraph Impact Trace",
+  "type": "object",
+  "required": ["id", "skill", "skill_version", "created_at"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^TRC-[0-9]{4}$" },
+    "skill": { "type": "string" },
+    "skill_version": { "type": "string" },
+    "target": { "type": "string", "description": "Project file or area affected" },
+    "reference": { "type": "string", "description": "Skill reference file loaded" },
+    "outcome": {
+      "type": "string",
+      "enum": ["improved", "degraded", "neutral", "added"]
+    },
+    "summary": { "type": "string" },
+    "context": {
+      "type": "object",
+      "properties": {
+        "method": { "type": "string", "enum": ["query", "path", "direct", "none"] },
+        "query_budget": { "type": "integer", "minimum": 0 },
+        "files_loaded": { "type": "integer", "minimum": 0 },
+        "tokens_saved_estimate": { "type": "integer", "minimum": 0 },
+        "wrapper": { "type": "string" }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}

@@ -207,15 +207,18 @@ def build_skill_graph(root: Path) -> dict[str, Any]:
 
 def rebuild_if_stale(root: Path) -> bool:
     """Rebuild graph if missing or skill files changed. Returns True if rebuilt."""
-    if not graph_exists(root):
+    if graph_is_stale(root):
         build_skill_graph(root)
+        return True
+    return False
+
+
+def graph_is_stale(root: Path) -> bool:
+    """True when the graph file is missing or skill fingerprints changed."""
+    if not graph_exists(root):
         return True
 
     manifest = load_manifest(root)
     fingerprints = manifest.get("fingerprints", {})
     _, _, current = _collect_skill_nodes(root)
-
-    if current != fingerprints:
-        build_skill_graph(root)
-        return True
-    return False
+    return current != fingerprints

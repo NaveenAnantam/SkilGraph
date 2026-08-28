@@ -33,6 +33,7 @@ Request → query graph → load minimal context → use skill → log issue →
 - Need to find **which skill or reference** applies (query first)
 - A skill was used and something was **missing, wrong, or slow**
 - Skills need syncing to **Cursor, Claude Code, Codex, or OpenCode**
+- Agent is **too verbose** — see [references/agent-execution.md](references/agent-execution.md)
 
 ## Quick commands
 
@@ -62,6 +63,8 @@ See [references/skill-graph.md](references/skill-graph.md) for graph details.
 ## Create a skill from a request
 
 Read [references/create-from-request.md](references/create-from-request.md).
+
+See [references/impact-tracing.md](references/impact-tracing.md) for skill-to-target impact logs.
 
 ## Log and improve
 

@@ -144,8 +144,31 @@ def validate_repo(root: Path) -> ValidationReport:
         report.add("error", "SKILLS_DIR_MISSING", "Missing skills/ directory")
         return report
 
-    registry = json.loads((root / "registry" / "index.json").read_text(encoding="utf-8"))
-    registry_names = {entry["name"] for entry in registry.get("skills", [])}
+    try:
+        registry = json.loads((root / "registry" / "index.json").read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        report.add("error", "REGISTRY_JSON", f"Invalid registry JSON: {exc}")
+        return report
+
+    if not isinstance(registry, dict):
+        report.add("error", "REGISTRY_ENTRY", "registry/index.json root must be an object")
+        return report
+
+    skills = registry.get("skills", [])
+    if not isinstance(skills, list):
+        report.add("error", "REGISTRY_ENTRY", "registry.skills must be a list")
+        return report
+
+    registry_names: set[str] = set()
+    for index, entry in enumerate(skills):
+        if not isinstance(entry, dict):
+            report.add("error", "REGISTRY_ENTRY", f"registry.skills[{index}] must be an object")
+            continue
+        name = entry.get("name")
+        if not isinstance(name, str) or not name:
+            report.add("error", "REGISTRY_ENTRY", f"registry.skills[{index}] missing string 'name'")
+            continue
+        registry_names.add(name)
     disk_names = set(_skill_names_on_disk(root))
 
     for name in sorted(disk_names - registry_names):
@@ -206,7 +229,12 @@ def skill_stats(root: Path, name: str) -> dict[str, Any]:
     open_issues = 0
     if issues_dir.is_dir():
         for path in issues_dir.glob("ISS-*.json"):
-            issue = json.loads(path.read_text(encoding="utf-8"))
+            try:
+                issue = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(issue, dict):
+                continue
             if issue.get("status") == "open":
                 open_issues += 1
     stats["open_issues"] = open_issues

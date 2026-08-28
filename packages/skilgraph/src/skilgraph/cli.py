@@ -8,17 +8,25 @@ from pathlib import Path
 from skilgraph import __version__
 from skilgraph.adapters import ADAPTERS, sync_all
 from skilgraph.create import create_skill, init_repo
+from skilgraph.doctor import apply_safe_fixes, diagnose_repo, format_doctor_report
 from skilgraph.improve import format_improve_plan, format_review, improve_skill, review_skill
 from skilgraph.issues import ISSUE_TYPES, WRAPPERS, list_issues, log_issue, resolve_issue
-from skilgraph.metrics import record_invocation
+from skilgraph.trace import (
+    METHODS,
+    OUTCOMES,
+    format_impact_report,
+    list_traces,
+    record_use,
+    summarize_impact,
+)
 from skilgraph.paths import find_repo_root
 from skilgraph.registry import list_skills, sync_registry_from_disk
 from skilgraph.validation import format_validation_report, skill_stats, validate_repo
 from skilgraph.graph.build import build_skill_graph, rebuild_if_stale
 from skilgraph.graph.explain import explain_node, format_explain_result
+from skilgraph.graph.export_html import export_graph_html
 from skilgraph.graph.path import format_path_result, shortest_path
 from skilgraph.graph.query import format_query_result, query_graph
-from skilgraph.graph.store import graph_exists, load_graph
 
 
 def _root(path: str | None) -> Path:
@@ -99,8 +107,38 @@ def cmd_log(args: argparse.Namespace) -> int:
 
 def cmd_use(args: argparse.Namespace) -> int:
     root = _root(args.root)
-    record_invocation(root, args.skill)
-    print(f"Recorded invocation for {args.skill}")
+    result = record_use(
+        root,
+        args.skill,
+        target=args.target,
+        reference=args.reference,
+        outcome=args.outcome,
+        summary=args.summary,
+        method=args.method,
+        query_budget=args.budget,
+        files_loaded=args.files_loaded,
+        tokens_saved=args.tokens_saved,
+        wrapper=args.wrapper,
+    )
+    if result.get("id"):
+        print(f"Recorded {result['id']} for {args.skill}")
+        if result.get("target"):
+            print(f"  Target: {result['target']}")
+        if result.get("outcome"):
+            print(f"  Outcome: {result['outcome']}")
+    else:
+        print(f"Recorded invocation for {args.skill}")
+    return 0
+
+
+def cmd_impact(args: argparse.Namespace) -> int:
+    root = _root(args.root)
+    traces = list_traces(root, skill=args.skill, target=args.target, outcome=args.outcome)
+    summary = summarize_impact(traces)
+    if args.json:
+        print(json.dumps({"summary": summary, "traces": traces}, indent=2))
+    else:
+        print(format_impact_report(root, traces, summary))
     return 0
 
 
@@ -184,62 +222,15 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 def cmd_doctor(args: argparse.Namespace) -> int:
     root = _root(args.root)
-    sync_registry_from_disk(root)
-    report = validate_repo(root)
-    skills = list_skills(root)
-
-    print("# SkilGraph doctor")
-    print("")
-    print(f"Repo: {root}")
-    print(f"Skills: {len(skills)}")
-    print(f"Validation: {'PASS' if report.ok else 'FAIL'} ({len(report.errors)} errors, {len(report.warnings)} warnings)")
-    print("")
-
-    if skills:
-        print("## Skill health")
-        for entry in skills:
-            stats = skill_stats(root, entry["name"])
-            invocations = stats.get("metrics", {}).get("invocations", 0)
-            print(
-                f"- {entry['name']} v{entry['version']}: "
-                f"{stats['skill_md_lines']} lines, {stats['reference_count']} refs, "
-                f"{stats['open_issues']} open issues, {invocations} invocations"
-            )
-        print("")
-
-    if graph_exists(root):
-        graph = load_graph(root)
-        print("## Skill graph")
-        print(f"- Nodes: {graph.get('node_count', len(graph.get('nodes', [])))}")
-        print(f"- Edges: {graph.get('edge_count', len(graph.get('edges', [])))}")
-        print(f"- Built: {graph.get('built_at', graph.get('updated_at', '?'))}")
-        print("- Query: `skilgraph query \"<question>\" --budget 1500`")
-        print("")
+    if args.fix:
+        preliminary = diagnose_repo(root)
+        apply_safe_fixes(root, preliminary)
+        report = diagnose_repo(root)
+        report.fixes_applied = preliminary.fixes_applied
     else:
-        print("## Skill graph")
-        print("- Not built. Run `skilgraph graph build`.")
-        print("")
-
-    adapters_root = root
-    print("## Adapter targets")
-    for name, adapter in ADAPTERS.items():
-        project = adapter.spec.project_path
-        path = adapters_root / project
-        exists = path.is_dir()
-        count = len(list(path.iterdir())) if exists else 0
-        print(f"- {name}: {project} ({count} entr{'y' if count == 1 else 'ies'})")
-    print("")
-
-    if report.errors or report.warnings:
-        print(format_validation_report(report))
-        print("")
-
-    if report.ok:
-        print("All checks passed. Run `skilgraph sync --target all` to refresh adapters.")
-        return 0
-
-    print("Fix errors above, then re-run `skilgraph doctor`.")
-    return 1
+        report = diagnose_repo(root)
+    print(format_doctor_report(report))
+    return 0 if report.ok else 1
 
 
 def cmd_graph_build(args: argparse.Namespace) -> int:
@@ -247,6 +238,15 @@ def cmd_graph_build(args: argparse.Namespace) -> int:
     graph = build_skill_graph(root)
     print(f"Built skill graph: {graph['node_count']} nodes, {graph['edge_count']} edges")
     print(f"Output: {root / '.skilgraph' / 'graph.json'}")
+    return 0
+
+
+def cmd_graph_export_html(args: argparse.Namespace) -> int:
+    root = _root(args.root)
+    rebuild_if_stale(root)
+    output = Path(args.output).resolve() if args.output else None
+    out = export_graph_html(root, output=output)
+    print(f"Exported interactive graph: {out}")
     return 0
 
 
@@ -318,10 +318,27 @@ def build_parser() -> argparse.ArgumentParser:
     log_p.add_argument("--root")
     log_p.set_defaults(func=cmd_log)
 
-    use_p = sub.add_parser("use", help="Record a skill invocation (metrics)")
+    use_p = sub.add_parser("use", help="Record skill use and optional project impact trace")
     use_p.add_argument("skill")
+    use_p.add_argument("--target", help="Project file or area affected (e.g. pages/dashboard.html)")
+    use_p.add_argument("--reference", help="Skill reference loaded (e.g. references/foo.md)")
+    use_p.add_argument("--outcome", choices=sorted(OUTCOMES), help="Impact on the target")
+    use_p.add_argument("--summary", help="What changed or was added")
+    use_p.add_argument("--method", choices=sorted(METHODS), help="How context was discovered")
+    use_p.add_argument("--budget", type=int, dest="budget", help="Query token budget used")
+    use_p.add_argument("--files-loaded", type=int, help="Number of source files loaded")
+    use_p.add_argument("--tokens-saved", type=int, help="Estimated tokens saved vs loading all skills")
+    use_p.add_argument("--wrapper", choices=sorted(WRAPPERS))
     use_p.add_argument("--root")
     use_p.set_defaults(func=cmd_use)
+
+    impact_p = sub.add_parser("impact", help="Show skill-to-target impact traces and context savings")
+    impact_p.add_argument("--skill", help="Filter by skill name")
+    impact_p.add_argument("--target", help="Filter by project target path")
+    impact_p.add_argument("--outcome", choices=sorted(OUTCOMES))
+    impact_p.add_argument("--json", action="store_true")
+    impact_p.add_argument("--root")
+    impact_p.set_defaults(func=cmd_impact)
 
     issues_p = sub.add_parser("issues", help="List issues for a skill")
     issues_p.add_argument("skill")
@@ -365,8 +382,13 @@ def build_parser() -> argparse.ArgumentParser:
     validate_p.add_argument("--json", action="store_true")
     validate_p.set_defaults(func=cmd_validate)
 
-    doctor_p = sub.add_parser("doctor", help="Full repo health check")
+    doctor_p = sub.add_parser("doctor", help="Full repo health check and troubleshooter")
     doctor_p.add_argument("--root")
+    doctor_p.add_argument(
+        "--fix",
+        action="store_true",
+        help="Apply safe auto-repairs (registry sync, graph rebuild, adapter sync)",
+    )
     doctor_p.set_defaults(func=cmd_doctor)
 
     graph_p = sub.add_parser("graph", help="Skill knowledge graph (build, query, path, explain)")
@@ -374,6 +396,13 @@ def build_parser() -> argparse.ArgumentParser:
     graph_build_p = graph_sub.add_parser("build", help="Build or rebuild the skill graph")
     graph_build_p.add_argument("--root")
     graph_build_p.set_defaults(func=cmd_graph_build)
+
+    graph_export_p = graph_sub.add_parser("export", help="Export the skill graph")
+    graph_export_sub = graph_export_p.add_subparsers(dest="export_format", required=True)
+    graph_export_html_p = graph_export_sub.add_parser("html", help="Export an interactive HTML visualization")
+    graph_export_html_p.add_argument("--output", help="Output path (default: graph.html_output in config)")
+    graph_export_html_p.add_argument("--root")
+    graph_export_html_p.set_defaults(func=cmd_graph_export_html)
 
     query_p = sub.add_parser("query", help="Query skill graph before loading full skills")
     query_p.add_argument("question", help="Natural language question")

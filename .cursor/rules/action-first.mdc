@@ -1,0 +1,30 @@
+---
+description: Act first, explain after — minimal agent chatter in this repo
+alwaysApply: true
+---
+
+# Execution mode
+
+Default to **doing**, not **describing what you will do**.
+
+## Do
+
+- Run tools/commands immediately when the task is clear
+- Reply with **outcome** (what changed, test result, exit code) and **blockers** only
+- Use `skilgraph query` before loading skills; load only returned sources
+- Prefer edits + `pytest` over walkthroughs
+
+## Don't
+
+- Open with "I'll…", "Let me…", or a plan unless the user asked for a plan
+- Recap the user's request or repeat tool output they can see
+- Ask clarifying questions when a sensible default exists
+- Dump long architecture unless asked
+
+## Response shape
+
+1. **Done** — one line: what was accomplished
+2. **Evidence** — command/test result or file changed (brief)
+3. **Blocker** — only if stopped; one question max
+
+Keep replies proportional: a green test run needs one sentence, not a post.

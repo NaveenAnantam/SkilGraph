@@ -51,6 +51,7 @@ cd SkilGraph
 pip install -e "packages/skilgraph[dev]"
 
 skilgraph graph build
+skilgraph graph export html
 skilgraph list -v
 skilgraph doctor
 ```
@@ -124,15 +125,18 @@ pytest -v packages/skilgraph
 | `skilgraph create <name> --description "..."` | Scaffold a skill |
 | `skilgraph list [-v]` | List registered skills |
 | `skilgraph log <skill> --type gap --summary "..."` | Log an improvement issue |
+| `skilgraph use <skill> [--target PATH] [--outcome improved\|degraded\|added]` | Record skill use + project impact |
+| `skilgraph impact [--skill NAME] [--target PATH]` | Skill-to-target trace report |
 | `skilgraph review <skill>` | Review open issues |
 | `skilgraph improve <skill> [--apply]` | Plan or apply a revision |
 | `skilgraph graph build` | Build the skill graph |
+| `skilgraph graph export html [--output PATH]` | Export interactive HTML visualization |
 | `skilgraph query "<question>" [--budget N]` | Query graph with token cap |
 | `skilgraph path <source> <target>` | Shortest path between nodes |
 | `skilgraph explain <node>` | Explain a graph node |
 | `skilgraph sync --target all` | Sync skills to wrapper paths |
 | `skilgraph validate` | Validate skills and registry |
-| `skilgraph doctor` | Full repo health check |
+| `skilgraph doctor [--fix]` | Full repo health check and troubleshooter |
 
 ## Repository layout
 

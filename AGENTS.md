@@ -1,5 +1,9 @@
 # SkilGraph — agent instructions
 
+## Execution mode (default)
+
+**Act first, explain after.** Run tools/commands when the task is clear. Reply with outcome + blockers only — no preamble, no recap, no plan unless asked. See `.cursor/rules/action-first.mdc`.
+
 ## Fast path (always do this first)
 
 When the user asks about skills, workflows, or which file to read:
@@ -23,7 +27,15 @@ If no graph exists: `skilgraph graph build` then query.
    ```
 
 4. **Run improve when asked** — edit files per plan, then `improve --apply`
-5. **Keep skills focused** — one skill = one workflow; detail in `references/`
+5. **Track impact** — after applying a skill to project code:
+
+   ```bash
+   skilgraph use <skill> --target pages/foo.html --reference references/bar.md \
+     --outcome improved --summary "..." --method query --budget 1500 --tokens-saved 8000
+   skilgraph impact
+   ```
+
+6. **Keep skills focused** — one skill = one workflow; detail in `references/`
 
 ## Skill graph commands
 
