@@ -1,0 +1,42 @@
+{
+  "name": "skilgraph",
+  "version": "0.2.0",
+  "created_at": "2026-08-28T00:00:00Z",
+  "updated_at": "2026-08-28T16:50:00Z",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-08-28T00:00:00Z",
+      "summary": "Initial meta-skill for SkilGraph lifecycle",
+      "issue_ids": []
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-08-28T16:50:00Z",
+      "summary": "Native skill graph with query, path, and explain commands",
+      "issue_ids": []
+    }
+  ],
+  "references": [
+    {
+      "path": "references/skill-graph.md",
+      "purpose": "Skill graph architecture and query workflow",
+      "load_when": "User asks about graph query or token efficiency"
+    },
+    {
+      "path": "references/create-from-request.md",
+      "purpose": "Turn a user request into a focused new skill",
+      "load_when": "User asks to create a skill from a request"
+    },
+    {
+      "path": "references/improvement-loop.md",
+      "purpose": "Log gaps and run review/improve workflow",
+      "load_when": "After skill use or when issues accumulate"
+    }
+  ],
+  "metrics": {
+    "invocations": 0,
+    "issues_logged": 0,
+    "revisions": 1
+  }
+}

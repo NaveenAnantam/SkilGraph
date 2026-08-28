@@ -1,0 +1,9 @@
+{
+  "adapter": "codex",
+  "version": 1,
+  "project_path": ".codex/skills",
+  "global_path": "~/.codex/skills",
+  "sync_mode": "symlink",
+  "extra_files": ["agents/openai.yaml"],
+  "notes": "Codex skills support agents/openai.yaml for UI metadata and allow_implicit_invocation policy. SkilGraph sync generates a minimal openai.yaml when missing."
+}

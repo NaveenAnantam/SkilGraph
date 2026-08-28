@@ -1,0 +1,47 @@
+# SkilGraph project configuration
+version: 1
+
+registry:
+  path: registry/index.json
+
+skills:
+  root: skills
+
+graph:
+  output: .skilgraph/graph.json
+  auto_rebuild: true
+  default_query_budget: 1500
+  max_hops: 2
+
+improvement:
+  review_threshold: 3
+  actionable_types:
+    - gap
+    - correction
+    - friction
+
+adapters:
+  cursor:
+    project_path: .cursor/skills
+    global_path: ~/.cursor/skills
+    symlink: true
+  claude:
+    project_path: .claude/skills
+    global_path: ~/.claude/skills
+    symlink: true
+  codex:
+    project_path: .codex/skills
+    global_path: ~/.codex/skills
+    symlink: true
+  opencode:
+    project_path: .opencode/skills
+    global_path: ~/.config/opencode/skills
+    symlink: true
+  agents:
+    project_path: .agents/skills
+    global_path: ~/.agents/skills
+    symlink: true
+
+token_budget:
+  skill_md_max_lines: 500
+  reference_load: on_demand

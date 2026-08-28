@@ -1,0 +1,8 @@
+{
+  "adapter": "claude",
+  "version": 1,
+  "project_path": ".claude/skills",
+  "global_path": "~/.claude/skills",
+  "sync_mode": "symlink",
+  "notes": "Claude Code loads SKILL.md with YAML frontmatter (name, description). Progressive disclosure via references/ matches Claude's skill-creator guidance."
+}

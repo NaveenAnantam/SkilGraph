@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from skilgraph.graph.build import build_skill_graph, rebuild_if_stale
+from skilgraph.graph.explain import explain_node
+from skilgraph.graph.path import shortest_path
+from skilgraph.graph.query import query_graph
+from skilgraph.graph.store import graph_exists
+
+
+def test_build_skill_graph(temp_repo: Path):
+    from skilgraph.create import create_skill
+
+    create_skill(temp_repo, "alpha", "Alpha skill for graph tests. Use when testing alpha.")
+    create_skill(temp_repo, "beta", "Beta skill for graph tests. Use when testing beta.")
+
+    graph = build_skill_graph(temp_repo)
+    assert graph["node_count"] >= 2
+    assert graph_exists(temp_repo)
+
+
+def test_query_returns_relevant_hits(temp_repo: Path):
+    from skilgraph.create import create_skill
+
+    create_skill(temp_repo, "deploy", "Deploy to staging with checks. Use when deploying.")
+    build_skill_graph(temp_repo)
+
+    result = query_graph(temp_repo, "how do I deploy to staging", budget=2000)
+    assert result["hits"]
+    assert any("deploy" in hit["label"].lower() for hit in result["hits"])
+
+
+def test_path_between_skill_and_section(temp_repo: Path):
+    from skilgraph.create import create_skill
+
+    create_skill(temp_repo, "path-test", "Path test skill. Use when testing paths.")
+    build_skill_graph(temp_repo)
+
+    result = shortest_path(temp_repo, "path-test", "Workflow")
+    assert result["length"] >= 0
+    assert len(result["path"]) >= 1
+
+
+def test_explain_node(temp_repo: Path):
+    from skilgraph.create import create_skill
+
+    create_skill(temp_repo, "explain-me", "Explain node test skill.")
+    build_skill_graph(temp_repo)
+
+    result = explain_node(temp_repo, "explain-me")
+    assert result["node"]["label"] == "explain-me"
+    assert isinstance(result["neighbors"], list)
+
+
+def test_rebuild_if_stale_detects_changes(temp_repo: Path):
+    from skilgraph.create import create_skill
+
+    create_skill(temp_repo, "stale-test", "Stale detection skill.")
+    build_skill_graph(temp_repo)
+    assert rebuild_if_stale(temp_repo) is False
+
+    skill_md = temp_repo / "skills" / "stale-test" / "SKILL.md"
+    skill_md.write_text(skill_md.read_text(encoding="utf-8") + "\n## New section\n", encoding="utf-8")
+    assert rebuild_if_stale(temp_repo) is True
+
+
+def test_query_finds_improvement_context(temp_repo: Path):
+    from skilgraph.create import create_skill
+
+    create_skill(
+        temp_repo,
+        "improve-docs",
+        "Improve skills from logged issues. Use when logging or reviewing skill improvements.",
+    )
+    ref_dir = temp_repo / "skills" / "improve-docs" / "references"
+    ref_dir.mkdir(exist_ok=True)
+    (ref_dir / "improvement-loop.md").write_text(
+        "# Improvement loop\n\nLog issues with `skilgraph log`.\n",
+        encoding="utf-8",
+    )
+    skill_md = temp_repo / "skills" / "improve-docs" / "SKILL.md"
+    skill_md.write_text(
+        skill_md.read_text(encoding="utf-8")
+        + "\nSee [references/improvement-loop.md](references/improvement-loop.md).\n",
+        encoding="utf-8",
+    )
+
+    build_skill_graph(temp_repo)
+    result = query_graph(temp_repo, "how do I log a skill improvement issue", budget=2000)
+    assert result["hits"]
+    hint = result["answer_hint"].lower()
+    assert "improvement" in hint or "log" in hint

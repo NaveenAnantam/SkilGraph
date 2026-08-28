@@ -1,0 +1,8 @@
+{
+  "adapter": "cursor",
+  "version": 1,
+  "project_path": ".cursor/skills",
+  "global_path": "~/.cursor/skills",
+  "sync_mode": "symlink",
+  "notes": "Cursor discovers skills from .cursor/skills/ in project or ~/.cursor/skills globally. Use disable-model-invocation: true in frontmatter for explicit-only skills."
+}

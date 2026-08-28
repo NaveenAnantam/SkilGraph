@@ -1,0 +1,9 @@
+{
+  "adapter": "opencode",
+  "version": 1,
+  "project_path": ".opencode/skills",
+  "global_path": "~/.config/opencode/skills",
+  "sync_mode": "symlink",
+  "compatible_paths": [".claude/skills", ".agents/skills"],
+  "notes": "OpenCode exposes skills via a native skill tool at session start (name+description only). Full SKILL.md loads on invocation. Also reads .claude/skills and .agents/skills for compatibility."
+}

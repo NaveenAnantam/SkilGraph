@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updated_at": "2026-08-28T16:50:00Z",
+  "skills": [
+    {
+      "name": "skilgraph",
+      "path": "skills/skilgraph",
+      "version": "0.2.0",
+      "description": "Create, version, log, and improve agent skills in a SkilGraph repo. Use when authoring skills, querying the skill graph, logging gaps after skill use, or syncing skills to Cursor, Claude Code, Codex, or OpenCode.",
+      "tags": ["meta", "skills", "lifecycle"],
+      "status": "active",
+      "open_issues": 0
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+<p align="center">
+  <img src="assets/skilgraph-banner.png" alt="SkilGraph — versioned, self-improving agent skills" width="900"/>
+</p>
+
+<p align="center">
+  <strong>Versioned, self-improving agent skills for Cursor, Claude Code, Codex, and OpenCode.</strong>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="#license">License</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.10+-blue.svg" alt="Python 3.10+"/>
+  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"/>
+  <img src="https://img.shields.io/badge/skills-self--improving-teal.svg" alt="Self-improving skills"/>
+</p>
+
+---
+
+SkilGraph keeps agent skills as **focused, versioned workflow units**. Log gaps when a skill is used, turn feedback into revisions, and sync the same skills to every coding wrapper you use — with a built-in **skill graph** so agents load only what they need.
+
+## Why SkilGraph?
+
+| Problem | SkilGraph solution |
+|---------|-------------------|
+| Skills bloat context windows | Skill graph query with token budget |
+| Each wrapper has its own skill path | One canonical `skills/` tree + adapter sync |
+| Improvements stay in chat history | Structured issue log + review/improve loop |
+| No version history for skills | Per-skill manifest, changelog, semver bumps |
+
+## Features
+
+- **Skill registry** — discover skills by name, description, version, and status
+- **Create from requests** — scaffold a new skill in one command
+- **Improvement issues** — log gaps, corrections, and friction after every use
+- **Review & improve** — aggregate issues into a revision plan; bump version on apply
+- **Skill graph** — `build`, `query`, `path`, `explain` for token-efficient discovery
+- **Wrapper adapters** — sync to Cursor, Claude Code, Codex, OpenCode, and Open Agent Skills
+- **Validation & doctor** — frontmatter checks, manifest consistency, health report
+
+## Quick start
+
+```bash
+git clone https://github.com/NaveenAnantam/SkilGraph.git
+cd SkilGraph
+pip install -e "packages/skilgraph[dev]"
+
+skilgraph graph build
+skilgraph list -v
+skilgraph doctor
+```
+
+### Create a skill
+
+```bash
+skilgraph create deploy-staging \
+  --description "Deploy the app to staging with pre-flight checks. Use when the user asks to deploy to staging."
+
+# Edit skills/deploy-staging/SKILL.md and references/
+skilgraph sync --target all
+```
+
+### Self-improve loop
+
+```bash
+# After using a skill, log what went wrong
+skilgraph log deploy-staging --type gap --summary "Missing rollback step" --wrapper cursor
+
+# When enough issues accumulate
+skilgraph review deploy-staging
+skilgraph improve deploy-staging          # draft plan
+# ... edit SKILL.md / references/ ...
+skilgraph improve deploy-staging --apply    # bump version, resolve issues
+skilgraph sync --target all
+```
+
+### Query before loading (save tokens)
+
+```bash
+skilgraph query "how do I log a skill gap" --budget 1500
+skilgraph path skilgraph "improvement loop"
+skilgraph explain skilgraph
+```
+
+## Install
+
+**Requirements:** Python 3.10+
+
+```bash
+pip install -e packages/skilgraph
+```
+
+With test dependencies:
+
+```bash
+pip install -e "packages/skilgraph[dev]"
+pytest -v packages/skilgraph
+```
+
+## Use in any project
+
+1. Copy or submodule this repo into your project
+2. Add project-specific skills under `skills/`
+3. Run `skilgraph sync --target all`
+
+| Wrapper | Sync target |
+|---------|-------------|
+| Cursor | `.cursor/skills/` |
+| Claude Code | `.claude/skills/` |
+| Codex | `.codex/skills/` |
+| OpenCode | `.opencode/skills/` |
+| Open Agent Skills | `.agents/skills/` |
+
+## CLI reference
+
+| Command | Description |
+|---------|-------------|
+| `skilgraph init [path]` | Bootstrap a new SkilGraph repo |
+| `skilgraph create <name> --description "..."` | Scaffold a skill |
+| `skilgraph list [-v]` | List registered skills |
+| `skilgraph log <skill> --type gap --summary "..."` | Log an improvement issue |
+| `skilgraph review <skill>` | Review open issues |
+| `skilgraph improve <skill> [--apply]` | Plan or apply a revision |
+| `skilgraph graph build` | Build the skill graph |
+| `skilgraph query "<question>" [--budget N]` | Query graph with token cap |
+| `skilgraph path <source> <target>` | Shortest path between nodes |
+| `skilgraph explain <node>` | Explain a graph node |
+| `skilgraph sync --target all` | Sync skills to wrapper paths |
+| `skilgraph validate` | Validate skills and registry |
+| `skilgraph doctor` | Full repo health check |
+
+## Repository layout
+
+```
+SkilGraph/
+├── skills/                 # Canonical skills (single source of truth)
+├── registry/index.json     # Skill registry
+├── packages/skilgraph/     # Python CLI
+├── schema/                 # JSON schemas
+├── adapters/               # Wrapper metadata
+├── docs/architecture.md    # Design document
+└── AGENTS.md               # Instructions for coding agents
+```
+
+## Progressive disclosure
+
+SkilGraph loads context in layers to keep token use low:
+
+1. **Registry** — name + description only (~100 tokens per skill)
+2. **Graph query** — budget-capped routing to the right files
+3. **SKILL.md** — workflow and constraints when a skill is invoked
+4. **references/** — detailed procedures loaded on demand
+
+## Contributing
+
+Contributions welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Author
+
+**Naveen Anantam**  
+[naveenanantam@outlook.com](mailto:naveenanantam@outlook.com)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
