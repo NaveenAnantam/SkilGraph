@@ -57,7 +57,9 @@ def _skill_tokens(name: str, desc: str, tags: list[str], body: str) -> set[str]:
     return {token for token in raw if len(token) > 2 and token not in KEYWORD_STOP}
 
 
-def _append_edge(edges: list[dict[str, Any]], seen: set[tuple[str, str, str]], edge: dict[str, Any]) -> None:
+def _append_edge(
+    edges: list[dict[str, Any]], seen: set[tuple[str, str, str]], edge: dict[str, Any]
+) -> None:
     source = edge["source"]
     target = edge["target"]
     etype = edge["type"]
@@ -168,7 +170,9 @@ def _link_skills(
         pass
 
 
-def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, str]]:
+def _collect_skill_nodes(
+    root: Path,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, str]]:
     nodes: list[dict[str, Any]] = []
     edges: list[dict[str, Any]] = []
     fingerprints: dict[str, str] = {}
@@ -192,7 +196,9 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
         skill_md = base / "SKILL.md"
         body = skill_md.read_text(encoding="utf-8")
         frontmatter = parse_frontmatter(skill_md)
-        fingerprints[str(skill_md.relative_to(root)).replace("\\", "/")] = _file_fingerprint(skill_md)
+        fingerprints[str(skill_md.relative_to(root)).replace("\\", "/")] = _file_fingerprint(
+            skill_md
+        )
 
         manifest_path = base / ".skilgraph" / "manifest.json"
         version = "0.1.0"
@@ -297,7 +303,9 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                     "status": issue.get("status", "open"),
                     "issue_type": issue.get("type", "gap"),
                     "tokens_estimate": _estimate_tokens(issue.get("summary", "")),
-                    "keywords": sorted(_tokenize(f"{issue.get('type', '')} {issue.get('summary', '')}")),
+                    "keywords": sorted(
+                        _tokenize(f"{issue.get('type', '')} {issue.get('summary', '')}")
+                    ),
                 }
             )
             edges.append(

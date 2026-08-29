@@ -32,7 +32,9 @@ def log_issue(
     actual: str | None = None,
 ) -> dict[str, Any]:
     if issue_type not in ISSUE_TYPES:
-        raise ValueError(f"Invalid issue type '{issue_type}'. Choose from: {', '.join(sorted(ISSUE_TYPES))}")
+        raise ValueError(
+            f"Invalid issue type '{issue_type}'. Choose from: {', '.join(sorted(ISSUE_TYPES))}"
+        )
 
     entry = get_skill(root, skill)
     if entry is None:

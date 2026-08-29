@@ -16,7 +16,9 @@ def explain_node(root, label: str) -> dict[str, Any]:
     if not node_id:
         label_lower = label.lower()
         for nid, node in nodes.items():
-            if node.get("label", "").lower() == label_lower or nid.lower().endswith(f":{label_lower}"):
+            if node.get("label", "").lower() == label_lower or nid.lower().endswith(
+                f":{label_lower}"
+            ):
                 node_id = nid
                 break
 

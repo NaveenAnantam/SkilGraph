@@ -62,7 +62,9 @@ def test_rebuild_if_stale_detects_changes(temp_repo: Path):
     assert rebuild_if_stale(temp_repo) is False
 
     skill_md = temp_repo / "skills" / "stale-test" / "SKILL.md"
-    skill_md.write_text(skill_md.read_text(encoding="utf-8") + "\n## New section\n", encoding="utf-8")
+    skill_md.write_text(
+        skill_md.read_text(encoding="utf-8") + "\n## New section\n", encoding="utf-8"
+    )
     assert rebuild_if_stale(temp_repo) is True
 
 
@@ -178,7 +180,11 @@ def test_skill_interlinks(temp_repo: Path):
     record_use(temp_repo, "website-styles", target="pages/pwa-test.html", outcome="improved")
 
     graph = build_skill_graph(temp_repo)
-    skill_edges = [e for e in graph["edges"] if e["type"] in {"uses_skill", "related_skill", "co_target", "related_keywords"}]
+    skill_edges = [
+        e
+        for e in graph["edges"]
+        if e["type"] in {"uses_skill", "related_skill", "co_target", "related_keywords"}
+    ]
     assert skill_edges, "expected cross-skill edges"
     types = {e["type"] for e in skill_edges}
     assert "uses_skill" in types

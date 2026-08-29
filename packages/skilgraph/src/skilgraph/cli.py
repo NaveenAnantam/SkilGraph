@@ -57,7 +57,9 @@ def cmd_list(args: argparse.Namespace) -> int:
         return 0
 
     if args.verbose:
-        print(f"{'SKILL':<16} {'VERSION':<8} {'STATUS':<10} {'LINES':<6} {'REFS':<5} {'ISSUES':<7} DESCRIPTION")
+        print(
+            f"{'SKILL':<16} {'VERSION':<8} {'STATUS':<10} {'LINES':<6} {'REFS':<5} {'ISSUES':<7} DESCRIPTION"
+        )
         print("-" * 90)
         for entry in skills:
             stats = skill_stats(root, entry["name"])
@@ -196,7 +198,9 @@ def cmd_sync(args: argparse.Namespace) -> int:
     copy_count = sum(1 for _, mode in synced if mode == "copy")
     for path, mode in synced:
         print(f"Synced ({mode}) -> {path}")
-    print(f"Done. {len(synced)} target(s): {symlink_count} symlink(s), {copy_count} copy fallback(s).")
+    print(
+        f"Done. {len(synced)} target(s): {symlink_count} symlink(s), {copy_count} copy fallback(s)."
+    )
     return 0
 
 
@@ -296,7 +300,9 @@ def build_parser() -> argparse.ArgumentParser:
     list_p = sub.add_parser("list", help="List registered skills")
     list_p.add_argument("--root", help="SkilGraph repo root")
     list_p.add_argument("--json", action="store_true")
-    list_p.add_argument("-v", "--verbose", action="store_true", help="Show line counts and reference stats")
+    list_p.add_argument(
+        "-v", "--verbose", action="store_true", help="Show line counts and reference stats"
+    )
     list_p.set_defaults(func=cmd_list)
 
     create_p = sub.add_parser("create", help="Scaffold a new skill")
@@ -328,12 +334,16 @@ def build_parser() -> argparse.ArgumentParser:
     use_p.add_argument("--method", choices=sorted(METHODS), help="How context was discovered")
     use_p.add_argument("--budget", type=int, dest="budget", help="Query token budget used")
     use_p.add_argument("--files-loaded", type=int, help="Number of source files loaded")
-    use_p.add_argument("--tokens-saved", type=int, help="Estimated tokens saved vs loading all skills")
+    use_p.add_argument(
+        "--tokens-saved", type=int, help="Estimated tokens saved vs loading all skills"
+    )
     use_p.add_argument("--wrapper", choices=sorted(WRAPPERS))
     use_p.add_argument("--root")
     use_p.set_defaults(func=cmd_use)
 
-    impact_p = sub.add_parser("impact", help="Show skill-to-target impact traces and context savings")
+    impact_p = sub.add_parser(
+        "impact", help="Show skill-to-target impact traces and context savings"
+    )
     impact_p.add_argument("--skill", help="Filter by skill name")
     impact_p.add_argument("--target", help="Filter by project target path")
     impact_p.add_argument("--outcome", choices=sorted(OUTCOMES))
@@ -368,7 +378,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     improve_p = sub.add_parser("improve", help="Generate (and optionally apply) improvement plan")
     improve_p.add_argument("skill")
-    improve_p.add_argument("--apply", action="store_true", help="Bump version, resolve issues, record changelog")
+    improve_p.add_argument(
+        "--apply", action="store_true", help="Bump version, resolve issues, record changelog"
+    )
     improve_p.add_argument("--root")
     improve_p.set_defaults(func=cmd_improve)
 
@@ -400,8 +412,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     graph_export_p = graph_sub.add_parser("export", help="Export the skill graph")
     graph_export_sub = graph_export_p.add_subparsers(dest="export_format", required=True)
-    graph_export_html_p = graph_export_sub.add_parser("html", help="Export an interactive HTML visualization")
-    graph_export_html_p.add_argument("--output", help="Output path (default: graph.html_output in config)")
+    graph_export_html_p = graph_export_sub.add_parser(
+        "html", help="Export an interactive HTML visualization"
+    )
+    graph_export_html_p.add_argument(
+        "--output", help="Output path (default: graph.html_output in config)"
+    )
     graph_export_html_p.add_argument("--root")
     graph_export_html_p.set_defaults(func=cmd_graph_export_html)
 

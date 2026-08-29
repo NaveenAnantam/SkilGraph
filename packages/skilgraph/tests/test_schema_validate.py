@@ -40,7 +40,10 @@ def test_validate_registry_accepts_minimal() -> None:
 
 
 def test_validate_registry_rejects_bad_version() -> None:
-    instance = {"version": 1, "skills": [{"name": "x", "path": "p", "version": "bad", "description": "d"}]}
+    instance = {
+        "version": 1,
+        "skills": [{"name": "x", "path": "p", "version": "bad", "description": "d"}],
+    }
     errors = validate_instance(instance, "registry.schema.json")
     assert errors
     assert any("version" in err for err in errors)

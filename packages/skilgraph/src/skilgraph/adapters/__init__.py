@@ -188,7 +188,9 @@ def sync_all(
     scope: str = "project",
 ) -> list[tuple[Path, str]]:
     skills_root = root / "skills"
-    skill_names = sorted(p.name for p in skills_root.iterdir() if p.is_dir() and (p / "SKILL.md").exists())
+    skill_names = sorted(
+        p.name for p in skills_root.iterdir() if p.is_dir() and (p / "SKILL.md").exists()
+    )
     skill_name_set = set(skill_names)
     adapter_names = targets or list(ADAPTERS.keys())
     synced: list[tuple[Path, str]] = []

@@ -51,9 +51,7 @@ def _skill_names_on_disk(root: Path) -> list[str]:
     skills_root = root / "skills"
     if not skills_root.is_dir():
         return []
-    return sorted(
-        p.name for p in skills_root.iterdir() if p.is_dir() and (p / "SKILL.md").exists()
-    )
+    return sorted(p.name for p in skills_root.iterdir() if p.is_dir() and (p / "SKILL.md").exists())
 
 
 def validate_skill(root: Path, name: str, *, max_lines: int = 500) -> ValidationReport:
@@ -76,14 +74,20 @@ def validate_skill(root: Path, name: str, *, max_lines: int = 500) -> Validation
     if not fm_name:
         report.add("error", "FRONTMATTER_NAME", "Missing frontmatter 'name'", name)
     elif fm_name != name:
-        report.add("error", "NAME_MISMATCH", f"Frontmatter name '{fm_name}' != directory '{name}'", name)
+        report.add(
+            "error", "NAME_MISMATCH", f"Frontmatter name '{fm_name}' != directory '{name}'", name
+        )
     elif not NAME_PATTERN.match(fm_name):
-        report.add("error", "FRONTMATTER_NAME_FORMAT", f"Frontmatter name '{fm_name}' invalid", name)
+        report.add(
+            "error", "FRONTMATTER_NAME_FORMAT", f"Frontmatter name '{fm_name}' invalid", name
+        )
 
     if not fm_desc:
         report.add("error", "FRONTMATTER_DESC", "Missing frontmatter 'description'", name)
     elif len(fm_desc) > 1024:
-        report.add("error", "DESC_TOO_LONG", f"Description is {len(fm_desc)} chars (max 1024)", name)
+        report.add(
+            "error", "DESC_TOO_LONG", f"Description is {len(fm_desc)} chars (max 1024)", name
+        )
     elif len(fm_desc) < 20:
         report.add("warning", "DESC_SHORT", "Description may be too vague for discovery", name)
 
@@ -225,7 +229,9 @@ def skill_stats(root: Path, name: str) -> dict[str, Any]:
 
     stats: dict[str, Any] = {
         "name": name,
-        "skill_md_lines": len(skill_md.read_text(encoding="utf-8").splitlines()) if skill_md.exists() else 0,
+        "skill_md_lines": len(skill_md.read_text(encoding="utf-8").splitlines())
+        if skill_md.exists()
+        else 0,
         "reference_count": len(list(refs.glob("*.md"))) if refs.is_dir() else 0,
     }
 

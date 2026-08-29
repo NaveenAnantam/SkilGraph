@@ -37,7 +37,16 @@ def _has_trace_fields(
 ) -> bool:
     return any(
         value is not None
-        for value in (target, reference, outcome, summary, method, query_budget, files_loaded, tokens_saved)
+        for value in (
+            target,
+            reference,
+            outcome,
+            summary,
+            method,
+            query_budget,
+            files_loaded,
+            tokens_saved,
+        )
     )
 
 
@@ -265,7 +274,10 @@ def format_impact_report(root: Path, traces: list[dict[str, Any]], summary: dict
             if summary["files_loaded"]:
                 lines.append(f"- Files loaded (logged): {summary['files_loaded']}")
             if summary["by_method"]:
-                lines.append("- Discovery methods: " + ", ".join(f"{k} ({v})" for k, v in summary["by_method"].items()))
+                lines.append(
+                    "- Discovery methods: "
+                    + ", ".join(f"{k} ({v})" for k, v in summary["by_method"].items())
+                )
             lines.append("")
 
         if summary["by_target"]:

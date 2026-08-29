@@ -104,7 +104,7 @@ def _compose_hint(hits: list[dict[str, Any]], question: str, budget: int) -> str
     if not hits:
         return (
             "No matching skill graph nodes. Try `skilgraph graph build`, broaden the question, "
-            "or use `skilgraph path <skill> \"<topic>\"`."
+            'or use `skilgraph path <skill> "<topic>"`.'
         )
 
     lines = [f"Relevant context for: {question}", ""]
@@ -112,9 +112,7 @@ def _compose_hint(hits: list[dict[str, Any]], question: str, budget: int) -> str
         load_note = ""
         if not hit.get("load_fits_budget", True):
             load_note = f" (~{hit['load_estimate']} tokens — over budget; load source directly or raise --budget)"
-        lines.append(
-            f"- [{hit['type']}] {hit['label']} (source: {hit['source']}){load_note}"
-        )
+        lines.append(f"- [{hit['type']}] {hit['label']} (source: {hit['source']}){load_note}")
         if hit.get("description"):
             lines.append(f"  {hit['description'][:200]}")
     lines.append("")

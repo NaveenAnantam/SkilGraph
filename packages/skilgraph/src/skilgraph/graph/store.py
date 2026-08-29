@@ -23,9 +23,7 @@ def graph_manifest_path(root: Path) -> Path:
 def load_graph(root: Path) -> dict[str, Any]:
     path = graph_path(root)
     if not path.exists():
-        raise FileNotFoundError(
-            f"No skill graph at {path}. Run `skilgraph graph build` first."
-        )
+        raise FileNotFoundError(f"No skill graph at {path}. Run `skilgraph graph build` first.")
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:

@@ -282,9 +282,7 @@ def diagnose_repo(root: Path) -> DoctorReport:
 
     report.skills = list_skills(root)
     skill_names = sorted(
-        p.name
-        for p in (root / "skills").iterdir()
-        if p.is_dir() and (p / "SKILL.md").exists()
+        p.name for p in (root / "skills").iterdir() if p.is_dir() and (p / "SKILL.md").exists()
     )
 
     _check_broken_references(root, report)
@@ -319,9 +317,7 @@ def apply_safe_fixes(root: Path, report: DoctorReport) -> None:
         report.fixes_applied.append("Rebuilt skill graph")
 
     skill_names = [
-        p.name
-        for p in (root / "skills").iterdir()
-        if p.is_dir() and (p / "SKILL.md").exists()
+        p.name for p in (root / "skills").iterdir() if p.is_dir() and (p / "SKILL.md").exists()
     ]
     if skill_names:
         sync_all(root)
@@ -385,7 +381,11 @@ def format_doctor_report(report: DoctorReport) -> str:
         lines.append('- Query: `skilgraph query "<question>" --budget 1500`')
         html_path = gs["html_path"]
         if html_path.is_file():
-            rel = html_path.relative_to(report.root) if html_path.is_relative_to(report.root) else html_path
+            rel = (
+                html_path.relative_to(report.root)
+                if html_path.is_relative_to(report.root)
+                else html_path
+            )
             lines.append(f"- HTML export: {rel}")
         else:
             lines.append("- HTML export: not generated. Run `skilgraph graph export html`.")
@@ -424,7 +424,9 @@ def format_doctor_report(report: DoctorReport) -> str:
     if report.ok and not report.warnings:
         lines.append("All checks passed. Run `skilgraph sync --target all` to refresh adapters.")
     elif report.ok:
-        lines.append("No blocking errors. Address warnings above, or run `skilgraph doctor --fix` for safe auto-repairs.")
+        lines.append(
+            "No blocking errors. Address warnings above, or run `skilgraph doctor --fix` for safe auto-repairs."
+        )
     else:
         lines.append("Fix errors above, then re-run `skilgraph doctor`.")
 

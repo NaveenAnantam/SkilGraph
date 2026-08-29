@@ -45,7 +45,9 @@ def test_summarize_impact_groups_by_target_and_outcome(temp_repo: Path):
     create_skill(temp_repo, "b-skill", "Skill B for impact summary tests.")
     record_use(temp_repo, "a-skill", target="pages/a.html", outcome="improved", summary="Better")
     record_use(temp_repo, "b-skill", target="pages/b.html", outcome="added", summary="New page")
-    record_use(temp_repo, "a-skill", target="pages/a.html", outcome="degraded", summary="Regression")
+    record_use(
+        temp_repo, "a-skill", target="pages/a.html", outcome="degraded", summary="Regression"
+    )
 
     summary = summarize_impact(list_traces(temp_repo))
     assert summary["total"] == 3

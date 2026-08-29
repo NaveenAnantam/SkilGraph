@@ -13,7 +13,9 @@ def review_skill(root: Path, skill: str) -> dict[str, Any]:
     """Summarize open issues and recommend whether to revise."""
     config = load_config(root)
     threshold = config.get("improvement", {}).get("review_threshold", 3)
-    actionable = set(config.get("improvement", {}).get("actionable_types", ["gap", "correction", "friction"]))
+    actionable = set(
+        config.get("improvement", {}).get("actionable_types", ["gap", "correction", "friction"])
+    )
 
     manifest = load_manifest(root, skill)
     open_issues = list_issues(root, skill, status="open")

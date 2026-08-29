@@ -8,7 +8,16 @@ from skilgraph.create import create_skill
 
 
 def test_cli_create_and_list(temp_repo: Path):
-    code = main(["create", "cli-skill", "--description", "CLI integration test skill.", "--root", str(temp_repo)])
+    code = main(
+        [
+            "create",
+            "cli-skill",
+            "--description",
+            "CLI integration test skill.",
+            "--root",
+            str(temp_repo),
+        ]
+    )
     assert code == 0
 
     code = main(["list", "--root", str(temp_repo), "--verbose"])

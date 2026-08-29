@@ -15,7 +15,12 @@ def test_init_repo_copies_schemas(tmp_path: Path):
     init_repo(tmp_path)
     schema_dir = tmp_path / "schema"
     assert schema_dir.is_dir()
-    for name in ("registry.schema.json", "skill-manifest.schema.json", "issue.schema.json", "trace.schema.json"):
+    for name in (
+        "registry.schema.json",
+        "skill-manifest.schema.json",
+        "issue.schema.json",
+        "trace.schema.json",
+    ):
         assert (schema_dir / name).exists()
 
 
@@ -48,7 +53,9 @@ def test_sync_registry_prunes_stale_entries(temp_repo: Path):
     sync_registry_from_disk(temp_repo)
     skill_dir = temp_repo / "skills" / "stale-skill"
     skill_dir.mkdir()
-    (skill_dir / "SKILL.md").write_text("---\nname: stale-skill\ndescription: stale\n---\n", encoding="utf-8")
+    (skill_dir / "SKILL.md").write_text(
+        "---\nname: stale-skill\ndescription: stale\n---\n", encoding="utf-8"
+    )
     sync_registry_from_disk(temp_repo)
     assert any(s["name"] == "stale-skill" for s in list_skills(temp_repo))
 
@@ -72,7 +79,9 @@ def test_log_and_resolve_issue(temp_repo: Path):
     open_issues = list_issues(temp_repo, "log-test", status="open")
     assert len(open_issues) == 1
 
-    resolve_issue(temp_repo, "log-test", issue["id"], action="reference_add", notes="Added validate.md")
+    resolve_issue(
+        temp_repo, "log-test", issue["id"], action="reference_add", notes="Added validate.md"
+    )
     resolved = list_issues(temp_repo, "log-test", status="resolved")
     assert len(resolved) == 1
 

@@ -98,14 +98,17 @@ def create_skill(
     version = "0.1.0"
     title = slug.replace("-", " ").title()
     when = when_to_use or f"Use when the user asks for help with {title.lower()}."
-    flow = workflow or textwrap.dedent(
-        """
+    flow = (
+        workflow
+        or textwrap.dedent(
+            """
         1. Confirm scope with the user.
         2. Execute the workflow step by step.
         3. Validate the result.
         4. Log any gaps with `skilgraph log`.
         """
-    ).strip()
+        ).strip()
+    )
 
     target.mkdir(parents=True)
     (target / "references").mkdir()
