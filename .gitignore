@@ -13,8 +13,8 @@ instance/.skilgraph/graph-manifest.json
 instance/.skilgraph/cache/
 instance/.skilgraph/traces/
 
-# Legacy root runtime (pre-instance layout)
-.skilgraph/
+# Legacy root runtime (pre-instance layout; root only)
+/.skilgraph/
 
 # Test / lint artifacts
 .coverage
