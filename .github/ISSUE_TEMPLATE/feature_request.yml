@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest an improvement or new capability
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem you are trying to solve. Feature requests that include a concrete workflow are easiest to evaluate.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What pain point does this address?
+      placeholder: When managing 20+ skills, query returns too many irrelevant hits...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should SkilGraph behave?
+      placeholder: Add optional semantic ranking plugin for `skilgraph query`...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches you thought about.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Area
+      options:
+        - label: CLI / Python package
+        - label: Skill graph (build, query, export)
+        - label: Validation / schemas
+        - label: Adapters (Cursor, Claude, Codex, etc.)
+        - label: Documentation
+        - label: CI / tooling

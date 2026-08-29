@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a bug in the skilgraph CLI or schemas
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please search [existing issues](https://github.com/NaveenAnantam/SkilGraph/issues) first.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+      placeholder: Running `skilgraph validate` reports PASS but doctor fails with...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Commands and minimal repo layout, if applicable.
+      placeholder: |
+        1. skilgraph init .
+        2. skilgraph create demo --description "..."
+        3. skilgraph validate
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: skilgraph version
+      placeholder: "0.4.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.12"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output / logs
+      description: Paste terminal output or stack trace.
+      render: shell
