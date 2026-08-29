@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-08-29T16:02:53Z",
+  "updated_at": "2026-08-29T17:01:49Z",
   "skills": [
     {
       "name": "skilgraph",
@@ -13,7 +13,7 @@
         "lifecycle"
       ],
       "status": "active",
-      "open_issues": 0
+      "open_issues": 1
     }
   ]
 }

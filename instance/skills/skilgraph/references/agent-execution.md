@@ -1,6 +1,21 @@
 # Agent execution mode
 
-SkilGraph repos should bias agents toward **action over narration**.
+SkilGraph repos should bias agents toward **action over narration** and **skills over ad-hoc builds**.
+
+## Mandatory task checklist
+
+Do not skip — agents often treat SkilGraph repos as normal codebases and build under `examples/` without registering skills (graph stays empty).
+
+| Step | Action |
+|------|--------|
+| 1 | `skilgraph query "<task>" --budget 1500` before reading skills or building |
+| 2 | `skilgraph create <name>` when starting a repeatable workflow |
+| 3 | Build using skill `references/` — not generic knowledge only |
+| 4 | `skilgraph use` after changing project files |
+| 5 | `skilgraph graph build` before showing or exporting the graph |
+| 6 | `skilgraph log` when any step was skipped |
+
+**Rule:** `examples/` ≠ skills. Only `instance/skills/` + registry entries appear in the graph.
 
 ## Repo hooks (already wired)
 

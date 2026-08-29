@@ -11,11 +11,13 @@ Default to **doing**, not **describing what you will do**.
 
 - Run tools/commands immediately when the task is clear
 - Reply with **outcome** (what changed, test result, exit code) and **blockers** only
+- **SkilGraph workflow:** `query → create skill if new workflow → execute → use → graph build` — never ship work under `examples/` without registering the skill
 - Use `skilgraph query` before loading skills; load only returned sources
 - Prefer edits + `pytest` over walkthroughs
 
 ## Don't
 
+- Treat this repo as a normal project and build in `examples/` without `skilgraph create`
 - Open with "I'll…", "Let me…", or a plan unless the user asked for a plan
 - Recap the user's request or repeat tool output they can see
 - Ask clarifying questions when a sensible default exists

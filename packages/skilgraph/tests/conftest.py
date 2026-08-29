@@ -28,12 +28,7 @@ def temp_repo(tmp_path: Path) -> Path:
     (tmp_path / "registry").mkdir()
     (tmp_path / "skills").mkdir()
 
-    config = INSTANCE_ROOT / ".skilgraph" / "config.yaml"
-    dest_config = tmp_path / ".skilgraph" / "config.yaml"
-    if config.exists():
-        dest_config.write_text("version: 1\n", encoding="utf-8")
-    else:
-        dest_config.write_text("version: 1\n", encoding="utf-8")
+    (tmp_path / ".skilgraph" / "config.yaml").write_text("version: 1\n", encoding="utf-8")
 
     (tmp_path / "registry" / "index.json").write_text(
         json.dumps({"version": 1, "updated_at": "2026-01-01T00:00:00Z", "skills": []}) + "\n",
