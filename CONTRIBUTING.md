@@ -32,7 +32,7 @@ skilgraph doctor
 
 - [ ] Tests pass with coverage gate (`pytest --cov=skilgraph` in `packages/skilgraph`)
 - [ ] Ruff check and format pass
-- [ ] If you changed `schema/*.json`, copy to `packages/skilgraph/src/skilgraph/schemas/` (CI enforces sync)
+- [ ] If you changed `instance/schema/*.json`, copy to `packages/skilgraph/src/skilgraph/schemas/` (CI enforces sync)
 - [ ] Validation passes (`skilgraph validate`)
 - [ ] New skills follow frontmatter conventions (kebab-case name, description with WHAT + WHEN)
 - [ ] SKILL.md stays under 500 lines; detail goes in `references/`

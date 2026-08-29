@@ -3,12 +3,18 @@ from __future__ import annotations
 from pathlib import Path
 
 from skilgraph.create import create_skill, init_repo, slugify
+from skilgraph.paths import find_repo_root
 from skilgraph.improve import improve_skill, review_skill
 from skilgraph.issues import list_issues, log_issue, resolve_issue
 from skilgraph.metrics import record_invocation
 from skilgraph.paths import bump_patch, parse_frontmatter
 from skilgraph.registry import list_skills, sync_registry_from_disk
 from skilgraph.validation import validate_repo, validate_skill
+
+
+def test_find_repo_root_monorepo_layout(repo_root: Path):
+    resolved = find_repo_root(repo_root)
+    assert resolved == repo_root / "instance"
 
 
 def test_init_repo_copies_schemas(tmp_path: Path):
@@ -149,13 +155,13 @@ def test_validate_catches_name_mismatch(temp_repo: Path):
     assert any(f.code == "NAME_MISMATCH" for f in report.errors)
 
 
-def test_validate_repo_on_main_repo(repo_root: Path):
-    report = validate_repo(repo_root)
+def test_validate_repo_on_main_repo(instance_root: Path):
+    report = validate_repo(instance_root)
     assert report.ok, [f.format() for f in report.errors]
 
 
-def test_parse_frontmatter_with_metadata(repo_root: Path):
-    skill_md = repo_root / "skills" / "skilgraph" / "SKILL.md"
+def test_parse_frontmatter_with_metadata(instance_root: Path):
+    skill_md = instance_root / "skills" / "skilgraph" / "SKILL.md"
     meta = parse_frontmatter(skill_md)
     assert meta.get("name") == "skilgraph"
     assert "skill" in meta.get("description", "").lower()

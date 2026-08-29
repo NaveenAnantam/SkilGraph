@@ -2,6 +2,15 @@
 
 All notable changes to SkilGraph are documented here.
 
+## [0.4.1] — 2026-08-29
+
+### Changed
+
+- **Monorepo layout** — skill instance content moved to `instance/` (skills, registry, schema, config); product tooling stays at repo root
+- **Adapter metadata** — moved to `docs/adapters/`
+- **`find_repo_root`** — auto-discovers `instance/` when run from the product repo root
+- **`adapters.project_root`** — config key syncs wrapper skills to repo root while instance lives in `instance/`
+
 ## [0.4.0] — 2026-08-29
 
 ### Added
@@ -76,6 +85,7 @@ All notable changes to SkilGraph are documented here.
 
 - Initial release — skill registry, create/log/review/improve loop, skill graph (build/query/path/explain), wrapper adapters (Cursor, Claude, Codex, OpenCode, agents), validation, sync
 
+[0.4.1]: https://github.com/NaveenAnantam/SkilGraph/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/NaveenAnantam/SkilGraph/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/NaveenAnantam/SkilGraph/compare/d53823b...5586b2b
 [0.3.0]: https://github.com/NaveenAnantam/SkilGraph/compare/15ff831...c00a312

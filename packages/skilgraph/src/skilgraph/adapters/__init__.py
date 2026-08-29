@@ -109,6 +109,21 @@ ADAPTERS: dict[str, BaseAdapter] = {
 }
 
 
+def adapter_project_root(root: Path) -> Path:
+    """Directory where wrapper adapter folders (.cursor/skills, etc.) are created."""
+    from skilgraph.paths import load_config
+
+    config = load_config(root)
+    adapters_cfg = config.get("adapters") or {}
+    project_root = adapters_cfg.get("project_root")
+    if not project_root:
+        return root
+    path = Path(project_root)
+    if path.is_absolute():
+        return path.resolve()
+    return (root / path).resolve()
+
+
 def expand_path(path: str, root: Path) -> Path:
     expanded = Path(os.path.expanduser(path))
     if expanded.is_absolute():
@@ -167,7 +182,8 @@ def sync_skill(
         raise FileNotFoundError(f"Skill source not found: {source}")
 
     spec = adapter.spec
-    base = expand_path(spec.project_path if scope == "project" else spec.global_path, root)
+    project_root = adapter_project_root(root) if scope == "project" else root
+    base = expand_path(spec.project_path if scope == "project" else spec.global_path, project_root)
     target = base / skill_name
     target.parent.mkdir(parents=True, exist_ok=True)
 
@@ -201,7 +217,10 @@ def sync_all(
             raise ValueError(f"Unknown adapter '{adapter_name}'")
 
         spec = adapter.spec
-        base = expand_path(spec.project_path if scope == "project" else spec.global_path, root)
+        project_root = adapter_project_root(root) if scope == "project" else root
+        base = expand_path(
+            spec.project_path if scope == "project" else spec.global_path, project_root
+        )
         if base.is_dir():
             for entry in base.iterdir():
                 if _is_stale_skilgraph_symlink(entry, root, skill_name_set):

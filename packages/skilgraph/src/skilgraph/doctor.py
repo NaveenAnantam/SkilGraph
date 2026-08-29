@@ -9,7 +9,7 @@ from typing import Any, Literal
 
 import yaml
 
-from skilgraph.adapters import ADAPTERS, expand_path
+from skilgraph.adapters import ADAPTERS, adapter_project_root, expand_path
 from skilgraph.graph.build import graph_is_stale
 from skilgraph.graph.export_html import default_html_path
 from skilgraph.graph.store import graph_exists, graph_path, load_graph
@@ -188,10 +188,13 @@ def _expected_adapter_target(root: Path, skill_name: str) -> Path:
 
 def _check_adapters(root: Path, skill_names: list[str], report: DoctorReport) -> None:
     expected = set(skill_names)
+    workspace = adapter_project_root(root)
     for adapter_name, adapter in ADAPTERS.items():
-        base = expand_path(adapter.spec.project_path, root)
+        base = expand_path(adapter.spec.project_path, workspace)
         summary: dict[str, Any] = {
-            "path": str(base.relative_to(root)) if base.is_relative_to(root) else str(base),
+            "path": str(base.relative_to(workspace))
+            if base.is_relative_to(workspace)
+            else str(base),
             "expected": len(expected),
             "present": 0,
             "missing": [],

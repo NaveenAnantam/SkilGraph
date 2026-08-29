@@ -25,7 +25,7 @@
 ## Checklist
 
 - [ ] CHANGELOG updated for user-visible changes
-- [ ] If `schema/*.json` changed, bundled copies updated in `packages/skilgraph/src/skilgraph/schemas/`
+- [ ] If `instance/schema/*.json` changed, bundled copies updated in `packages/skilgraph/src/skilgraph/schemas/`
 - [ ] New skills use kebab-case names and WHAT + WHEN descriptions
 - [ ] SKILL.md stays under 500 lines (detail in `references/`)
 

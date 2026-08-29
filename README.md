@@ -219,16 +219,19 @@ pytest -v packages/skilgraph
 
 ```
 SkilGraph/
-├── skills/                 # Canonical skills (single source of truth)
-├── registry/index.json     # Skill registry
-├── packages/skilgraph/     # Python CLI
-├── schema/                 # JSON schemas
-├── adapters/               # Wrapper metadata
-├── docs/architecture.md    # Design document
-├── docs/ROADMAP.md         # Known gaps and professionalization checklist
-├── examples/minimal-repo/  # Bootstrap guide
+├── packages/skilgraph/     # Python CLI (the product)
+├── instance/               # Live skill instance (registry, skills, schemas)
+│   ├── skills/             # Canonical skills
+│   ├── registry/
+│   └── .skilgraph/
+├── docs/                   # Architecture, roadmap, adapter metadata, screenshots
+├── examples/minimal-repo/  # Bootstrap guide for new projects
+├── scripts/                # Local check scripts
+├── .github/                # CI, issue/PR templates
 └── AGENTS.md               # Instructions for coding agents
 ```
+
+The CLI auto-discovers `instance/` when run from the repo root. Standalone projects use the same layout at their root after `skilgraph init`.
 
 ## Progressive disclosure
 

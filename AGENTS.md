@@ -16,6 +16,8 @@ Load **only** the `source` files from the query result. Do not read all of `skil
 
 If no graph exists: `skilgraph graph build` then query.
 
+**This monorepo** keeps skills under `instance/`; the CLI discovers it automatically from the repo root.
+
 ## Your responsibilities
 
 1. **Query before loading** — use the skill graph for discovery

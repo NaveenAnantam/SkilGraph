@@ -15,13 +15,27 @@ def utc_now() -> str:
 def find_repo_root(start: Path | None = None) -> Path:
     current = (start or Path.cwd()).resolve()
     for candidate in [current, *current.parents]:
-        if (candidate / ".skilgraph" / "config.yaml").exists():
-            return candidate
-        if (candidate / "registry" / "index.json").exists() and (candidate / "skills").is_dir():
-            return candidate
+        resolved = _resolve_repo_root(candidate)
+        if resolved is not None:
+            return resolved
     raise FileNotFoundError(
         "SkilGraph repo not found. Run from a SkilGraph project or use `skilgraph init`."
     )
+
+
+def _resolve_repo_root(candidate: Path) -> Path | None:
+    """Return a SkilGraph instance root at candidate or candidate/instance (monorepo layout)."""
+    if (candidate / ".skilgraph" / "config.yaml").exists():
+        return candidate
+    if (candidate / "registry" / "index.json").exists() and (candidate / "skills").is_dir():
+        return candidate
+
+    nested = candidate / "instance"
+    if (nested / ".skilgraph" / "config.yaml").exists():
+        return nested
+    if (nested / "registry" / "index.json").exists() and (nested / "skills").is_dir():
+        return nested
+    return None
 
 
 def load_config(root: Path) -> dict[str, Any]:

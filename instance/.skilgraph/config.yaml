@@ -22,6 +22,7 @@ improvement:
     - friction
 
 adapters:
+  project_root: ..
   cursor:
     project_path: .cursor/skills
     global_path: ~/.cursor/skills

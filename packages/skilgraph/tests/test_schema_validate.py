@@ -62,14 +62,14 @@ def test_validate_issue_requires_id_pattern() -> None:
     assert validate_instance(issue, "issue.schema.json") == []
 
 
-def test_repo_and_package_schemas_match(repo_root: Path) -> None:
-    repo_schema = repo_root / "schema"
-    pkg_schema = repo_root / "packages" / "skilgraph" / "src" / "skilgraph" / "schemas"
+def test_repo_and_package_schemas_match(instance_root: Path) -> None:
+    instance_schema = instance_root / "schema"
+    pkg_schema = instance_root.parent / "packages" / "skilgraph" / "src" / "skilgraph" / "schemas"
     for name in bundled_schema_names():
-        assert (repo_schema / name).read_text(encoding="utf-8") == read_bundled_schema(name)
+        assert (instance_schema / name).read_text(encoding="utf-8") == read_bundled_schema(name)
         assert (pkg_schema / name).exists()
 
 
 @pytest.fixture
-def repo_root() -> Path:
-    return Path(__file__).resolve().parents[3]
+def instance_root() -> Path:
+    return Path(__file__).resolve().parents[3] / "instance"
