@@ -47,6 +47,8 @@ def sync_registry_from_disk(root: Path) -> None:
     registry = load_registry(root)
     by_name = {entry["name"]: entry for entry in registry.get("skills", [])}
 
+    disk_names: set[str] = set()
+
     for skill_path in sorted(skills_root.iterdir()):
         if not skill_path.is_dir():
             continue
@@ -55,6 +57,7 @@ def sync_registry_from_disk(root: Path) -> None:
             continue
 
         name = skill_path.name
+        disk_names.add(name)
         frontmatter = parse_frontmatter(skill_md)
         manifest_path = skill_path / ".skilgraph" / "manifest.json"
         version = "0.1.0"
@@ -88,5 +91,8 @@ def sync_registry_from_disk(root: Path) -> None:
             "last_improved_at": entry.get("last_improved_at"),
         }
 
-    registry["skills"] = sorted(by_name.values(), key=lambda item: item["name"])
+    registry["skills"] = sorted(
+        (by_name[name] for name in sorted(disk_names)),
+        key=lambda item: item["name"],
+    )
     save_registry(root, registry)

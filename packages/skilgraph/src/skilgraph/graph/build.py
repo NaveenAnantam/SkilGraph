@@ -13,8 +13,29 @@ from skilgraph.paths import parse_frontmatter, skill_dir, utc_now
 from skilgraph.registry import get_skill, sync_registry_from_disk
 
 REF_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\((references/[^)]+)\)")
+SKILL_LINK_PATTERN = re.compile(r"\[([^\]]*)\]\(skill:([a-z0-9-]+)\)")
 HEADING_PATTERN = re.compile(r"^#{1,3}\s+(.+)$", re.MULTILINE)
 WORD_PATTERN = re.compile(r"[a-z0-9]+")
+KEYWORD_STOP = frozenset(
+    {
+        "use",
+        "when",
+        "the",
+        "and",
+        "for",
+        "with",
+        "from",
+        "that",
+        "this",
+        "skill",
+        "how",
+        "you",
+        "your",
+        "are",
+        "can",
+    }
+)
+MIN_RELATED_KEYWORDS = 2
 
 
 def _tokenize(text: str) -> set[str]:
@@ -33,6 +54,122 @@ def _estimate_tokens(text: str) -> int:
     return max(1, len(text) // 4)
 
 
+def _skill_tokens(name: str, desc: str, tags: list[str], body: str) -> set[str]:
+    raw = _tokenize(f"{name} {desc} {' '.join(tags)} {body[:400]}")
+    return {token for token in raw if len(token) > 2 and token not in KEYWORD_STOP}
+
+
+def _append_edge(edges: list[dict[str, Any]], seen: set[tuple[str, str, str]], edge: dict[str, Any]) -> None:
+    source = edge["source"]
+    target = edge["target"]
+    etype = edge["type"]
+    if source > target and etype in {"shared_tags", "related_keywords", "co_target"}:
+        source, target = target, source
+    key = (source, target, etype)
+    if key in seen:
+        return
+    seen.add(key)
+    edges.append({**edge, "source": source, "target": target})
+
+
+def _link_skills(
+    root: Path,
+    skill_names: list[str],
+    tag_map: dict[str, list[str]],
+    keyword_map: dict[str, set[str]],
+    manifest_related: dict[str, list[str]],
+    explicit_links: list[tuple[str, str]],
+    edges: list[dict[str, Any]],
+    seen: set[tuple[str, str, str]],
+) -> None:
+    name_set = set(skill_names)
+
+    for source, target in explicit_links:
+        if target in name_set:
+            _append_edge(
+                edges,
+                seen,
+                {
+                    "source": f"skill:{source}",
+                    "target": f"skill:{target}",
+                    "type": "uses_skill",
+                    "confidence": "EXTRACTED",
+                },
+            )
+
+    for source, related in manifest_related.items():
+        for target in related:
+            if target in name_set and target != source:
+                _append_edge(
+                    edges,
+                    seen,
+                    {
+                        "source": f"skill:{source}",
+                        "target": f"skill:{target}",
+                        "type": "related_skill",
+                        "confidence": "DECLARED",
+                    },
+                )
+
+    names = list(skill_names)
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            shared_tags = set(tag_map.get(a, [])) & set(tag_map.get(b, []))
+            if shared_tags:
+                _append_edge(
+                    edges,
+                    seen,
+                    {
+                        "source": f"skill:{a}",
+                        "target": f"skill:{b}",
+                        "type": "shared_tags",
+                        "confidence": "INFERRED",
+                        "tags": sorted(shared_tags),
+                    },
+                )
+
+            shared_keywords = keyword_map.get(a, set()) & keyword_map.get(b, set())
+            if len(shared_keywords) >= MIN_RELATED_KEYWORDS:
+                _append_edge(
+                    edges,
+                    seen,
+                    {
+                        "source": f"skill:{a}",
+                        "target": f"skill:{b}",
+                        "type": "related_keywords",
+                        "confidence": "INFERRED",
+                        "keywords": sorted(shared_keywords),
+                    },
+                )
+
+    try:
+        from skilgraph.trace import list_traces
+
+        by_target: dict[str, set[str]] = {}
+        for trace in list_traces(root):
+            target = trace.get("target")
+            skill = trace.get("skill")
+            if target and skill in name_set:
+                by_target.setdefault(target.replace("\\", "/"), set()).add(skill)
+
+        for skills in by_target.values():
+            ordered = sorted(skills)
+            for i, a in enumerate(ordered):
+                for b in ordered[i + 1 :]:
+                    _append_edge(
+                        edges,
+                        seen,
+                        {
+                            "source": f"skill:{a}",
+                            "target": f"skill:{b}",
+                            "type": "co_target",
+                            "confidence": "INFERRED",
+                        },
+                    )
+    except OSError:
+        pass
+
+
 def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, str]]:
     nodes: list[dict[str, Any]] = []
     edges: list[dict[str, Any]] = []
@@ -47,6 +184,10 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
         p.name for p in skills_root.iterdir() if p.is_dir() and (p / "SKILL.md").exists()
     )
     tag_map: dict[str, list[str]] = {}
+    keyword_map: dict[str, set[str]] = {}
+    manifest_related: dict[str, list[str]] = {}
+    explicit_links: list[tuple[str, str]] = []
+    edge_seen: set[tuple[str, str, str]] = set()
 
     for name in skill_names:
         base = skill_dir(root, name)
@@ -62,9 +203,15 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
         if manifest_path.exists():
             manifest = load_skill_manifest(root, name)
             version = manifest.get("version", version)
+            related = manifest.get("related_skills", [])
+            if isinstance(related, list):
+                manifest_related[name] = [str(item) for item in related if isinstance(item, str)]
+            manifest_rel = str(manifest_path.relative_to(root)).replace("\\", "/")
+            fingerprints[manifest_rel] = _file_fingerprint(manifest_path)
 
         skill_id = f"skill:{name}"
         desc = frontmatter.get("description", "")
+        keyword_map[name] = _skill_tokens(name, desc, tags, body)
         nodes.append(
             {
                 "id": skill_id,
@@ -79,6 +226,10 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
             }
         )
         tag_map[name] = tags
+
+        for match in SKILL_LINK_PATTERN.finditer(body):
+            target_skill = match.group(2).strip()
+            explicit_links.append((name, target_skill))
 
         for match in REF_LINK_PATTERN.finditer(body):
             link_label, ref_rel = match.group(1), match.group(2)
@@ -109,6 +260,7 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                     "confidence": "EXTRACTED",
                 }
             )
+            edge_seen.add((skill_id, ref_id, "has_reference"))
 
         for heading in HEADING_PATTERN.findall(body):
             section_id = f"section:{name}#{heading.lower().replace(' ', '-')}"
@@ -131,6 +283,7 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                     "confidence": "EXTRACTED",
                 }
             )
+            edge_seen.add((skill_id, section_id, "has_section"))
 
         for issue in list_issues(root, name):
             issue_id = f"issue:{issue['id']}"
@@ -155,22 +308,24 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                     "confidence": "EXTRACTED",
                 }
             )
+            edge_seen.add((issue_id, skill_id, "affects"))
 
-    # Tag-similarity edges between skills
-    names = list(tag_map.keys())
-    for i, a in enumerate(names):
-        for b in names[i + 1 :]:
-            shared = set(tag_map[a]) & set(tag_map[b])
-            if shared:
-                edges.append(
-                    {
-                        "source": f"skill:{a}",
-                        "target": f"skill:{b}",
-                        "type": "shared_tags",
-                        "confidence": "INFERRED",
-                        "tags": sorted(shared),
-                    }
-                )
+    _link_skills(
+        root,
+        skill_names,
+        tag_map,
+        keyword_map,
+        manifest_related,
+        explicit_links,
+        edges,
+        edge_seen,
+    )
+
+    traces_root = root / ".skilgraph" / "traces"
+    if traces_root.is_dir():
+        for trace_path in sorted(traces_root.glob("TRC-*.json")):
+            rel = str(trace_path.relative_to(root)).replace("\\", "/")
+            fingerprints[rel] = _file_fingerprint(trace_path)
 
     return nodes, edges, fingerprints
 

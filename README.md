@@ -39,11 +39,12 @@ SkilGraph keeps agent skills as **focused, versioned workflow units**. Log gaps 
 
 ## What's new
 
+- **Skill interlinks** — connect related skills via `[other](skill:other)` in SKILL.md, `related_skills` in manifest, keyword overlap, shared tags, or impact `co_target` edges
 - **Doctor** — `skilgraph doctor [--fix]` checks config, registry, graph, adapters, and broken references; `--fix` applies safe repairs
 - **Impact tracing** — `skilgraph use` + `skilgraph impact` log which skill touched which project file and whether it improved, degraded, or added something
-- **Graph HTML export** — `skilgraph graph export html` opens an interactive visualization in the browser
+- **Graph HTML export** — `skilgraph graph export html` — interactive map with thicker lines for skill-to-skill links
 - **Smarter query** — `skilgraph query` always returns routing hits; flags when a source file exceeds your token budget
-- **44 tests** — expanded coverage for doctor, traces, graph export, and validation
+- **49 tests** — doctor, traces, graph export, interlinks, stale rebuild
 
 See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 
@@ -54,6 +55,7 @@ See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 - **Improvement issues** — log gaps, corrections, and friction after every use
 - **Review & improve** — aggregate issues into a revision plan; bump version on apply
 - **Skill graph** — `build`, `query`, `path`, `explain` for token-efficient discovery
+- **Skill interlinks** — cross-skill edges (`uses_skill`, `related_skill`, `related_keywords`, `co_target`) so agents see which skills work together
 - **Graph HTML export** — interactive pan/zoom visualization of skills, references, sections, and issues
 - **Impact tracing** — record skill → project target → outcome; report context savings
 - **Wrapper adapters** — sync to Cursor, Claude Code, Codex, OpenCode, and Open Agent Skills

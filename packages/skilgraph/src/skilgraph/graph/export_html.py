@@ -19,7 +19,14 @@ EDGE_COLORS = {
     "has_section": "#64748b",
     "affects": "#f59e0b",
     "shared_tags": "#14b8a6",
+    "uses_skill": "#22d3ee",
+    "related_skill": "#0ea5e9",
+    "related_keywords": "#06b6d4",
+    "co_target": "#eab308",
 }
+SKILL_EDGE_TYPES = frozenset(
+    {"shared_tags", "uses_skill", "related_skill", "related_keywords", "co_target"}
+)
 
 
 def default_html_path(root: Path) -> Path:
@@ -55,6 +62,7 @@ def _render_html(payload: dict[str, Any]) -> str:
     data_json = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
     node_colors_json = json.dumps(NODE_COLORS)
     edge_colors_json = json.dumps(EDGE_COLORS)
+    skill_edge_types_json = json.dumps(sorted(SKILL_EDGE_TYPES))
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -157,6 +165,7 @@ def _render_html(payload: dict[str, Any]) -> str:
     const GRAPH = JSON.parse(document.getElementById('graph-data').textContent);
     const NODE_COLORS = {node_colors_json};
     const EDGE_COLORS = {edge_colors_json};
+    const SKILL_EDGE_TYPES = new Set({skill_edge_types_json});
 
     const canvas = document.getElementById('graph');
     const ctx = canvas.getContext('2d');
@@ -260,8 +269,8 @@ def _render_html(payload: dict[str, Any]) -> str:
         ctx.moveTo(sa.x, sa.y);
         ctx.lineTo(sb.x, sb.y);
         ctx.strokeStyle = EDGE_COLORS[e.type] || '#475569';
-        ctx.globalAlpha = 0.45;
-        ctx.lineWidth = 1;
+        ctx.globalAlpha = SKILL_EDGE_TYPES.has(e.type) ? 0.9 : 0.45;
+        ctx.lineWidth = SKILL_EDGE_TYPES.has(e.type) ? 2.5 : 1;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }});

@@ -35,6 +35,24 @@ def test_create_skill_scaffold(temp_repo: Path):
     assert any(s["name"] == "test-skill" for s in skills)
 
 
+def test_sync_registry_prunes_stale_entries(temp_repo: Path):
+    create_skill(temp_repo, "keep-skill", "Registry prune keep skill for sync test.")
+    sync_registry_from_disk(temp_repo)
+    skill_dir = temp_repo / "skills" / "stale-skill"
+    skill_dir.mkdir()
+    (skill_dir / "SKILL.md").write_text("---\nname: stale-skill\ndescription: stale\n---\n", encoding="utf-8")
+    sync_registry_from_disk(temp_repo)
+    assert any(s["name"] == "stale-skill" for s in list_skills(temp_repo))
+
+    import shutil
+
+    shutil.rmtree(skill_dir)
+    sync_registry_from_disk(temp_repo)
+    names = {s["name"] for s in list_skills(temp_repo)}
+    assert "stale-skill" not in names
+    assert "keep-skill" in names
+
+
 def test_log_and_resolve_issue(temp_repo: Path):
     create_skill(temp_repo, "log-test", "Log test skill for unit tests.")
     sync_registry_from_disk(temp_repo)

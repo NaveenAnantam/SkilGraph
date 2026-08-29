@@ -1,21 +1,33 @@
 from __future__ import annotations
 
+import re
 from collections import deque
 from typing import Any
 
 from skilgraph.graph.store import adjacency, load_graph, node_index
 
 
+def _slug_label(label: str) -> str:
+    return re.sub(r"[\s_]+", "-", label.strip().lower())
+
+
 def _resolve_label(nodes: dict[str, dict[str, Any]], label: str) -> str | None:
-    label_lower = label.lower()
+    label_lower = label.strip().lower()
+    slug = _slug_label(label)
+
     for node_id, node in nodes.items():
-        if node.get("label", "").lower() == label_lower:
+        node_label = node.get("label", "")
+        node_label_lower = node_label.lower()
+        node_slug = _slug_label(node_label)
+        if node_label_lower == label_lower or node_slug == slug:
             return node_id
-        if node_id.lower().endswith(f":{label_lower}"):
+        if node_id.lower().endswith(f":{label_lower}") or node_id.lower().endswith(f"#{slug}"):
             return node_id
-    # Partial match
+
     for node_id, node in nodes.items():
-        if label_lower in node.get("label", "").lower():
+        node_label_lower = node.get("label", "").lower()
+        node_slug = _slug_label(node.get("label", ""))
+        if label_lower in node_label_lower or slug in node_slug or slug in node_id.lower():
             return node_id
     return None
 

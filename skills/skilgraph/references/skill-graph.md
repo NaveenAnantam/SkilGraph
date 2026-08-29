@@ -8,9 +8,47 @@ SkilGraph includes a built-in **skill graph** for token-efficient discovery.
 - **References** — files linked from SKILL.md (`references/*.md`)
 - **Sections** — headings within SKILL.md
 - **Issues** — improvement issues linked to skills
-- **Edges** — `has_reference`, `has_section`, `affects`, `shared_tags`
+- **Edges** — `has_reference`, `has_section`, `affects`, plus **skill-to-skill** links below
 
-Output: `.skilgraph/graph.json`
+### Skill-to-skill links (interconnect related skills)
+
+Skills appear as isolated stars until you connect them. SkilGraph infers or extracts these edge types:
+
+| Edge | How it is created |
+|------|-------------------|
+| `uses_skill` | Explicit link in SKILL.md: `[website-styles](skill:website-styles)` |
+| `related_skill` | Declared in `.skilgraph/manifest.json`: `"related_skills": ["build-pwa"]` |
+| `shared_tags` | Overlapping tags in registry |
+| `related_keywords` | 2+ shared keywords across descriptions (name, tags, body) |
+| `co_target` | Both skills logged via `skilgraph use` on the same project file |
+
+**Example — link your Style Lab skills:**
+
+```markdown
+<!-- skills/build-pwa/SKILL.md -->
+Works with [website-styles](skill:website-styles) for page layout and [modern-web-ui](skill:modern-web-ui) for polish.
+```
+
+In `skills/website-styles/.skilgraph/manifest.json`:
+
+```json
+{
+  "related_skills": ["build-pwa", "modern-web-ui"]
+}
+```
+
+Then `skilgraph graph build` and re-export HTML — skills connect in the visualization and `skilgraph path build-pwa website-styles` finds cross-skill routes.
+
+## What this replaces (vs external graph tools)
+
+SkilGraph's graph is **native and skill-aware** — not a generic repo indexer:
+
+- Token-budget **query** before loading skills
+- Nodes typed as skill / reference / section / issue
+- Tied to **improvement loop** (issues become graph nodes)
+- **Impact traces** can infer `co_target` links from real project use
+
+Output: `.skilgraph/graph.json` + optional `.skilgraph/graph.html`
 
 ## Commands
 

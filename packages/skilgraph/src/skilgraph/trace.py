@@ -283,7 +283,7 @@ def format_impact_report(root: Path, traces: list[dict[str, Any]], summary: dict
         for trace in traces[-10:]:
             parts = [trace["id"], trace.get("skill", "?")]
             if trace.get("target"):
-                parts.append(f"→ {trace['target']}")
+                parts.append(f"-> {trace['target']}")
             if trace.get("outcome"):
                 parts.append(f"[{trace['outcome']}]")
             if trace.get("summary"):
