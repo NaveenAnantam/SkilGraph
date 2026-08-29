@@ -10,6 +10,7 @@ import yaml
 from skilgraph.graph import rebuild_if_stale
 from skilgraph.paths import save_manifest, skill_dir, utc_now
 from skilgraph.registry import upsert_skill
+from skilgraph.schema_validate import bundled_schema_names, read_bundled_schema
 
 SKILL_BODY_TEMPLATE = """# {title}
 
@@ -183,3 +184,9 @@ def init_repo(root: Path) -> None:
             json.dumps({"version": 1, "updated_at": utc_now(), "skills": []}, indent=2) + "\n",
             encoding="utf-8",
         )
+
+    schema_dir = root / "schema"
+    for schema_name in bundled_schema_names():
+        dest = schema_dir / schema_name
+        if not dest.exists():
+            dest.write_text(read_bundled_schema(schema_name), encoding="utf-8")

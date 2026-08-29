@@ -2,6 +2,31 @@
 
 All notable changes to SkilGraph are documented here.
 
+## [0.4.0] — 2026-08-29
+
+### Added
+
+- **JSON Schema validation** — `skilgraph validate` checks registry, manifests, and issues against bundled schemas (`jsonschema`)
+- **Bundled schemas** — shipped inside the Python package; `skilgraph init` copies them to `schema/`
+- **Professional tooling** — Ruff lint/format, pre-commit hooks, pytest coverage gate, Dependabot
+- **`SECURITY.md`**, **`CODE_OF_CONDUCT.md`**, **`docs/ROADMAP.md`** — security policy, conduct, and honest gap analysis
+- **`adapters/agents/adapter.json`** — Open Agent Skills adapter metadata
+- **`examples/minimal-repo/`** — bootstrap guide for new projects
+- **README screenshots** — skill graph and CLI usage gallery on the repo page
+- **`make check`** / **`scripts/check.ps1`** — one-command local quality gate
+- **`py.typed`** — PEP 561 typed package marker
+
+### Changed
+
+- Development status classifier: Alpha → Beta
+- `load_registry`, graph store loaders — clear errors on missing or corrupt JSON
+- `list_issues` skips corrupt issue files instead of crashing
+- CI runs lint, schema sync check, and coverage on Ubuntu + Windows
+
+### Fixed
+
+- Circular import between `issues` and `graph.build` (lazy import in graph builder)
+
 ## [0.3.1] — 2026-08-29
 
 ### Added
@@ -51,6 +76,7 @@ All notable changes to SkilGraph are documented here.
 
 - Initial release — skill registry, create/log/review/improve loop, skill graph (build/query/path/explain), wrapper adapters (Cursor, Claude, Codex, OpenCode, agents), validation, sync
 
-[0.3.1]: https://github.com/NaveenAnantam/SkilGraph/compare/d53823b...HEAD
+[0.4.0]: https://github.com/NaveenAnantam/SkilGraph/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/NaveenAnantam/SkilGraph/compare/d53823b...5586b2b
 [0.3.0]: https://github.com/NaveenAnantam/SkilGraph/compare/15ff831...c00a312
 [0.1.0]: https://github.com/NaveenAnantam/SkilGraph/releases/tag/v0.1.0

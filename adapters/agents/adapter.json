@@ -1,0 +1,8 @@
+{
+  "adapter": "agents",
+  "version": 1,
+  "project_path": ".agents/skills",
+  "global_path": "~/.agents/skills",
+  "sync_mode": "symlink",
+  "notes": "Open Agent Skills layout. Sync creates symlinks from canonical skills/ to .agents/skills/."
+}

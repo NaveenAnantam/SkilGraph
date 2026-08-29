@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>skilgraph impact</title>
+  <style>
+    body { margin: 0; background: #0d1117; font-family: Consolas, "Cascadia Mono", monospace; }
+    .window { margin: 24px; border-radius: 10px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.45); border: 1px solid #30363d; }
+    .title { background: #161b22; color: #8b949e; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #30363d; }
+    pre { margin: 0; padding: 18px 20px; color: #c9d1d9; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+    .prompt { color: #58a6ff; }
+    .header { color: #79c0ff; }
+    .section { color: #ffa657; }
+    .improved { color: #7ee787; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="title">PowerShell — skilgraph impact</div>
+    <pre><span class="prompt">$</span> skilgraph use skilgraph --target README.md --outcome improved --summary "Added screenshots"
+<span class="prompt">$</span> skilgraph impact
+
+<span class="header"># SkilGraph impact</span>
+
+Traces: 1
+
+<span class="section">## By skill</span>
+- skilgraph: 1 use(s), 1 target(s)
+
+<span class="section">## By target</span>
+- README.md
+  <span class="improved">improved</span> via skilgraph (query, budget 1500)
+  Added graph screenshots and professional docs section
+  ~8000 tokens saved (2 files loaded)</pre>
+  </div>
+</body>
+</html>

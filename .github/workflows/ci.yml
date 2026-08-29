@@ -7,6 +7,28 @@ on:
     branches: [main, master]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev tools
+        run: pip install -e "packages/skilgraph[dev]"
+
+      - name: Ruff check
+        run: ruff check packages/skilgraph/src packages/skilgraph/tests
+
+      - name: Ruff format check
+        run: ruff format --check packages/skilgraph/src packages/skilgraph/tests
+
+      - name: Schema sync check
+        run: python scripts/check_schema_sync.py
+
   test:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -29,9 +51,9 @@ jobs:
         working-directory: .
         run: skilgraph validate
 
-      - name: Run tests
+      - name: Run tests with coverage
         working-directory: packages/skilgraph
-        run: pytest -v
+        run: pytest -v --cov=skilgraph --cov-report=term-missing
 
       - name: Doctor check
         working-directory: .

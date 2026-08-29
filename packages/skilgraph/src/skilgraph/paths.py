@@ -34,8 +34,15 @@ def load_config(root: Path) -> dict[str, Any]:
 
 def load_registry(root: Path) -> dict[str, Any]:
     registry_path = root / "registry" / "index.json"
-    with registry_path.open(encoding="utf-8") as handle:
-        return json.load(handle)
+    if not registry_path.exists():
+        raise FileNotFoundError(
+            f"Registry not found at {registry_path}. Run `skilgraph init` to bootstrap a repo."
+        )
+    try:
+        with registry_path.open(encoding="utf-8") as handle:
+            return json.load(handle)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid registry JSON at {registry_path}: {exc}") from exc
 
 
 def save_registry(root: Path, registry: dict[str, Any]) -> None:

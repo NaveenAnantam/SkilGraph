@@ -15,7 +15,12 @@ from skilgraph.graph.export_html import default_html_path
 from skilgraph.graph.store import graph_exists, graph_path, load_graph
 from skilgraph.registry import list_skills, sync_registry_from_disk
 from skilgraph.trace import list_traces, summarize_impact
-from skilgraph.validation import ValidationReport, format_validation_report, skill_stats, validate_repo
+from skilgraph.validation import (
+    ValidationReport,
+    format_validation_report,
+    skill_stats,
+    validate_repo,
+)
 
 Severity = Literal["error", "warning", "info"]
 REF_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\((references/[^)]+)\)")

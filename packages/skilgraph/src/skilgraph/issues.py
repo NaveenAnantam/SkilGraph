@@ -4,14 +4,15 @@ import json
 from pathlib import Path
 from typing import Any
 
+from skilgraph.graph import rebuild_if_stale
 from skilgraph.paths import (
     load_manifest,
     next_issue_id,
+    save_manifest,
     skill_issues_dir,
     utc_now,
 )
 from skilgraph.registry import get_skill, sync_registry_from_disk
-
 
 ISSUE_TYPES = {"gap", "correction", "friction", "praise", "suggestion"}
 WRAPPERS = {"cursor", "claude", "codex", "opencode", "other"}
@@ -76,12 +77,8 @@ def log_issue(
 
     manifest.setdefault("metrics", {})
     manifest["metrics"]["issues_logged"] = manifest["metrics"].get("issues_logged", 0) + 1
-    from skilgraph.paths import save_manifest
-
     save_manifest(root, skill, manifest)
     sync_registry_from_disk(root)
-    from skilgraph.graph import rebuild_if_stale
-
     rebuild_if_stale(root)
     return issue
 
@@ -93,7 +90,12 @@ def list_issues(root: Path, skill: str, *, status: str | None = None) -> list[di
 
     issues: list[dict[str, Any]] = []
     for path in sorted(issues_dir.glob("ISS-*.json")):
-        issue = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            issue = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(issue, dict):
+            continue
         if status and issue.get("status") != status:
             continue
         issues.append(issue)

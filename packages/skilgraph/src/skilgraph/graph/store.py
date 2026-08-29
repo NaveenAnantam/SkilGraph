@@ -26,7 +26,10 @@ def load_graph(root: Path) -> dict[str, Any]:
         raise FileNotFoundError(
             f"No skill graph at {path}. Run `skilgraph graph build` first."
         )
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(f"Invalid graph JSON at {path}: {exc}") from exc
 
 
 def save_graph(root: Path, graph: dict[str, Any]) -> Path:
@@ -45,7 +48,10 @@ def load_manifest(root: Path) -> dict[str, Any]:
     path = graph_manifest_path(root)
     if not path.exists():
         return {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(f"Invalid graph manifest JSON at {path}: {exc}") from exc
 
 
 def save_manifest(root: Path, manifest: dict[str, Any]) -> None:

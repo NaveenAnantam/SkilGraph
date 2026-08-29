@@ -4,7 +4,6 @@ from pathlib import Path
 
 from skilgraph.cli import main
 from skilgraph.create import create_skill
-from skilgraph.metrics import record_invocation
 from skilgraph.trace import list_traces, record_use, summarize_impact
 
 

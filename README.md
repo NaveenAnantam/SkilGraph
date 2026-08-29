@@ -9,9 +9,11 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#whats-new">What's new</a> ·
   <a href="#install">Install</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/ROADMAP.md">Roadmap</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="#license">License</a>
 </p>
@@ -44,7 +46,9 @@ SkilGraph keeps agent skills as **focused, versioned workflow units**. Log gaps 
 - **Impact tracing** — `skilgraph use` + `skilgraph impact` log which skill touched which project file and whether it improved, degraded, or added something
 - **Graph HTML export** — `skilgraph graph export html` — interactive map with thicker lines for skill-to-skill links
 - **Smarter query** — `skilgraph query` always returns routing hits; flags when a source file exceeds your token budget
-- **49 tests** — doctor, traces, graph export, interlinks, stale rebuild
+- **Schema validation** — JSON Schema checks on registry, manifests, and issues (v0.4)
+- **Professional CI** — Ruff, coverage gate, pre-commit, Dependabot
+- **56 tests** — doctor, traces, graph export, interlinks, schema validation
 
 See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 
@@ -60,6 +64,45 @@ See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 - **Impact tracing** — record skill → project target → outcome; report context savings
 - **Wrapper adapters** — sync to Cursor, Claude Code, Codex, OpenCode, and Open Agent Skills
 - **Validation & doctor** — frontmatter checks, registry validation, adapter sync status, `--fix` auto-repair
+
+## Screenshots
+
+### Interactive skill graph
+
+Export a pan/zoom map of skills, references, sections, and cross-skill links:
+
+```bash
+skilgraph graph build
+skilgraph graph export html
+```
+
+<p align="center">
+  <img src="docs/screenshots/skill-graph.png" alt="SkilGraph interactive skill graph — skills, references, and sections" width="900"/>
+</p>
+
+### Token-budget query
+
+Agents query the graph before loading skills — only relevant files within your token budget:
+
+<p align="center">
+  <img src="docs/screenshots/cli-query.png" alt="skilgraph query with token budget" width="780"/>
+</p>
+
+### Repo health check
+
+One command validates config, registry, graph, adapters, and references:
+
+<p align="center">
+  <img src="docs/screenshots/cli-doctor.png" alt="skilgraph doctor health report" width="780"/>
+</p>
+
+### Impact tracing
+
+Track which skill changed which project file and estimate context savings:
+
+<p align="center">
+  <img src="docs/screenshots/cli-impact.png" alt="skilgraph use and impact trace report" width="780"/>
+</p>
 
 ## Quick start
 
@@ -157,6 +200,8 @@ pytest -v packages/skilgraph
 | `skilgraph create <name> --description "..."` | Scaffold a skill |
 | `skilgraph list [-v]` | List registered skills |
 | `skilgraph log <skill> --type gap --summary "..."` | Log an improvement issue |
+| `skilgraph issues <skill> [--status open]` | List improvement issues |
+| `skilgraph resolve <skill> <issue-id> --action ...` | Resolve an issue |
 | `skilgraph use <skill> [--target PATH] [--outcome improved\|degraded\|added]` | Record skill use + project impact |
 | `skilgraph impact [--skill NAME] [--target PATH]` | Skill-to-target trace report |
 | `skilgraph review <skill>` | Review open issues |
@@ -180,6 +225,8 @@ SkilGraph/
 ├── schema/                 # JSON schemas
 ├── adapters/               # Wrapper metadata
 ├── docs/architecture.md    # Design document
+├── docs/ROADMAP.md         # Known gaps and professionalization checklist
+├── examples/minimal-repo/  # Bootstrap guide
 └── AGENTS.md               # Instructions for coding agents
 ```
 
@@ -195,7 +242,7 @@ SkilGraph loads context in layers to keep token use low:
 
 ## Contributing
 
-Contributions welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, quality gates, and the PR checklist. For known gaps and production guidance, see [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Author
 

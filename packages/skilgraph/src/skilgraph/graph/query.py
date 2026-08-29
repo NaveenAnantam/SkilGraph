@@ -87,7 +87,7 @@ def query_graph(
         hits.append(snippet)
         tokens_used += routing_cost
 
-        for neighbor, edge_type in adj.get(node_id, []):
+        for neighbor, _edge_type in adj.get(node_id, []):
             if neighbor not in visited:
                 queue.append((neighbor, depth + 1))
 

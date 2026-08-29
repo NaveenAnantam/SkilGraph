@@ -2,13 +2,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from skilgraph.create import create_skill, slugify
+from skilgraph.create import create_skill, init_repo, slugify
 from skilgraph.improve import improve_skill, review_skill
 from skilgraph.issues import list_issues, log_issue, resolve_issue
 from skilgraph.metrics import record_invocation
 from skilgraph.paths import bump_patch, parse_frontmatter
 from skilgraph.registry import list_skills, sync_registry_from_disk
 from skilgraph.validation import validate_repo, validate_skill
+
+
+def test_init_repo_copies_schemas(tmp_path: Path):
+    init_repo(tmp_path)
+    schema_dir = tmp_path / "schema"
+    assert schema_dir.is_dir()
+    for name in ("registry.schema.json", "skill-manifest.schema.json", "issue.schema.json", "trace.schema.json"):
+        assert (schema_dir / name).exists()
 
 
 def test_slugify():

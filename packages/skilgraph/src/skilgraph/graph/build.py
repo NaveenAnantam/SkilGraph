@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from pathlib import Path
 from typing import Any
 
 from skilgraph.graph.store import graph_exists, load_manifest, save_graph, save_manifest
-from skilgraph.issues import list_issues
 from skilgraph.paths import load_manifest as load_skill_manifest
 from skilgraph.paths import parse_frontmatter, skill_dir, utc_now
 from skilgraph.registry import get_skill, sync_registry_from_disk
@@ -284,6 +282,8 @@ def _collect_skill_nodes(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                 }
             )
             edge_seen.add((skill_id, section_id, "has_section"))
+
+        from skilgraph.issues import list_issues
 
         for issue in list_issues(root, name):
             issue_id = f"issue:{issue['id']}"

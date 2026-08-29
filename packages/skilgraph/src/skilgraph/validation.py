@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from skilgraph.paths import load_config, load_manifest, parse_frontmatter, skill_dir
+from skilgraph.schema_validate import validate_instance
 
 Severity = Literal["error", "warning", "info"]
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -117,6 +118,9 @@ def validate_skill(root: Path, name: str, *, max_lines: int = 500) -> Validation
         if manifest.get("name") and manifest["name"] != name:
             report.add("warning", "MANIFEST_NAME", "Manifest name differs from directory", name)
 
+        for message in validate_instance(manifest, "skill-manifest.schema.json"):
+            report.add("error", "MANIFEST_SCHEMA", message, name)
+
     issues_dir = base / ".skilgraph" / "issues"
     if issues_dir.is_dir():
         for issue_file in issues_dir.glob("ISS-*.json"):
@@ -128,6 +132,8 @@ def validate_skill(root: Path, name: str, *, max_lines: int = 500) -> Validation
             issue_id = issue.get("id")
             if not isinstance(issue_id, str) or not issue_id.startswith("ISS-"):
                 report.add("error", "ISSUE_ID", f"{issue_file.name}: invalid id", name)
+            for message in validate_instance(issue, "issue.schema.json"):
+                report.add("error", "ISSUE_SCHEMA", f"{issue_file.name}: {message}", name)
 
     return report
 
@@ -153,6 +159,9 @@ def validate_repo(root: Path) -> ValidationReport:
     if not isinstance(registry, dict):
         report.add("error", "REGISTRY_ENTRY", "registry/index.json root must be an object")
         return report
+
+    for message in validate_instance(registry, "registry.schema.json"):
+        report.add("error", "REGISTRY_SCHEMA", message)
 
     skills = registry.get("skills", [])
     if not isinstance(skills, list):

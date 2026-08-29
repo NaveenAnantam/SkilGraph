@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -9,8 +10,15 @@ from skilgraph import __version__
 from skilgraph.adapters import ADAPTERS, sync_all
 from skilgraph.create import create_skill, init_repo
 from skilgraph.doctor import apply_safe_fixes, diagnose_repo, format_doctor_report
+from skilgraph.graph.build import build_skill_graph, rebuild_if_stale
+from skilgraph.graph.explain import explain_node, format_explain_result
+from skilgraph.graph.export_html import export_graph_html
+from skilgraph.graph.path import format_path_result, shortest_path
+from skilgraph.graph.query import format_query_result, query_graph
 from skilgraph.improve import format_improve_plan, format_review, improve_skill, review_skill
 from skilgraph.issues import ISSUE_TYPES, WRAPPERS, list_issues, log_issue, resolve_issue
+from skilgraph.paths import find_repo_root
+from skilgraph.registry import list_skills, sync_registry_from_disk
 from skilgraph.trace import (
     METHODS,
     OUTCOMES,
@@ -19,14 +27,7 @@ from skilgraph.trace import (
     record_use,
     summarize_impact,
 )
-from skilgraph.paths import find_repo_root
-from skilgraph.registry import list_skills, sync_registry_from_disk
 from skilgraph.validation import format_validation_report, skill_stats, validate_repo
-from skilgraph.graph.build import build_skill_graph, rebuild_if_stale
-from skilgraph.graph.explain import explain_node, format_explain_result
-from skilgraph.graph.export_html import export_graph_html
-from skilgraph.graph.path import format_path_result, shortest_path
-from skilgraph.graph.query import format_query_result, query_graph
 
 
 def _root(path: str | None) -> Path:
@@ -429,10 +430,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _configure_stdout() -> None:
     if hasattr(sys.stdout, "reconfigure"):
-        try:
+        with contextlib.suppress(AttributeError, ValueError, OSError):
             sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        except (AttributeError, ValueError, OSError):
-            pass
 
 
 def main(argv: list[str] | None = None) -> int:

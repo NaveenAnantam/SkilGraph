@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from skilgraph.issues import list_issues
 from skilgraph.paths import bump_patch, load_config, load_manifest, save_manifest, utc_now
-from skilgraph.registry import upsert_skill, sync_registry_from_disk
+from skilgraph.registry import sync_registry_from_disk, upsert_skill
 
 
 def review_skill(root: Path, skill: str) -> dict[str, Any]:

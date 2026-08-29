@@ -9,7 +9,6 @@ from skilgraph.paths import (
     load_registry,
     parse_frontmatter,
     save_registry,
-    skill_dir,
 )
 
 
@@ -80,7 +79,7 @@ def sync_registry_from_disk(root: Path) -> None:
                     open_issues += 1
 
         entry = by_name.get(name, {})
-        by_name[name] = {
+        updated: dict[str, Any] = {
             "name": name,
             "path": f"skills/{name}",
             "version": version,
@@ -88,8 +87,11 @@ def sync_registry_from_disk(root: Path) -> None:
             "tags": entry.get("tags", []),
             "status": entry.get("status", "active"),
             "open_issues": open_issues,
-            "last_improved_at": entry.get("last_improved_at"),
         }
+        last_improved = entry.get("last_improved_at")
+        if last_improved:
+            updated["last_improved_at"] = last_improved
+        by_name[name] = updated
 
     registry["skills"] = sorted(
         (by_name[name] for name in sorted(disk_names)),
