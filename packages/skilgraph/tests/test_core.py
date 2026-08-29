@@ -3,11 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from skilgraph.create import create_skill, init_repo, slugify
-from skilgraph.paths import find_repo_root
 from skilgraph.improve import improve_skill, review_skill
 from skilgraph.issues import list_issues, log_issue, resolve_issue
 from skilgraph.metrics import record_invocation
-from skilgraph.paths import bump_patch, parse_frontmatter
+from skilgraph.paths import bump_patch, find_repo_root, parse_frontmatter
 from skilgraph.registry import list_skills, sync_registry_from_disk
 from skilgraph.validation import validate_repo, validate_skill
 
